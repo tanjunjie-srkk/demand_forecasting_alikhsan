@@ -1,0 +1,13 @@
+execution_duration_ms: 1265
+request_preview: '{"query": "What is MLflow Tracing and how does it help with LLM
+  observability?"}'
+request_time: '2026-02-27T13:00:28.269Z'
+response_preview: '{"response": "MLflow Tracing is a feature that helps you understand
+  what''s happening in your LLM applications. It captures information about your app''s
+  execution and shows it in the UI somewhere."}'
+state: OK
+trace_id: tr-61c68f8c0f4aa9960367189c18faec08
+trace_location:
+  mlflow_experiment:
+    experiment_id: '231420760229797967'
+  type: MLFLOW_EXPERIMENT

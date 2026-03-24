@@ -1,0 +1,1 @@
+Baseline experiment with GradientBoosting (300 trees, lr=0.05, depth=5). Weekly SKU-level demand forecasting using lag + rolling features. Purpose: establish initial benchmark metrics.

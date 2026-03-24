@@ -1,0 +1,14 @@
+assessment_id: a-fa6e921f8fc64cadbea4a829cd17529a
+assessment_name: expected_response
+create_time: '2026-03-06T03:47:33.271Z'
+expectation:
+  value: I understand login issues are frustrating. Try 'Forgot Password' first, or
+    I can manually reset your account access.
+last_update_time: '2026-03-06T03:47:33.271Z'
+metadata:
+  demo: 'true'
+source:
+  source_id: demo_annotator
+  source_type: HUMAN
+trace_id: tr-cb2e6e792d99954019b5d631f7302e57
+valid: true

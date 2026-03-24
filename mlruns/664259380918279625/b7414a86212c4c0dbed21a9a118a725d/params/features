@@ -1,0 +1,1 @@
+['week_of_year', 'month', 'year', 'lag_1', 'lag_2', 'lag_4', 'rolling_mean_4w', 'rolling_std_4w', 'rolling_mean_8w']

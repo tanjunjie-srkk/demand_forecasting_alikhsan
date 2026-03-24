@@ -1,0 +1,12 @@
+execution_duration_ms: 347
+request_preview: '{"message": "Great! How do I log a trained model so I can deploy
+  it later?", "turn": 2}'
+request_time: '2026-03-02T01:21:40.379Z'
+response_preview: '{"response": "You can use mlflow.sklearn.log_model() or similar
+  functions to log models. They get saved with the run."}'
+state: OK
+trace_id: tr-448361649a2795f86fb18c9a70e6350e
+trace_location:
+  mlflow_experiment:
+    experiment_id: '231420760229797967'
+  type: MLFLOW_EXPERIMENT

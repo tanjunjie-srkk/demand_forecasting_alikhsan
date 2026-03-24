@@ -1,0 +1,12 @@
+execution_duration_ms: 766
+request_preview: '{"message": "How do I compare different retrieval configurations
+  systematically?", "turn": 3}'
+request_time: '2026-03-02T15:47:05.246Z'
+response_preview: '{"response": "You can run multiple experiments with different settings
+  and compare them in the MLflow UI."}'
+state: OK
+trace_id: tr-8b8c25f0be8446440b4ae68f7e6a9b30
+trace_location:
+  mlflow_experiment:
+    experiment_id: '231420760229797967'
+  type: MLFLOW_EXPERIMENT

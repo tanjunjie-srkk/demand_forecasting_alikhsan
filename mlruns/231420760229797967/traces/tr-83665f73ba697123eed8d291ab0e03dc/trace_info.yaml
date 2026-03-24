@@ -1,0 +1,12 @@
+execution_duration_ms: 678
+request_preview: '{"message": "I''m new to MLflow. How do I get started with experiment
+  tracking?", "turn": 1}'
+request_time: '2026-03-01T09:58:12.097Z'
+response_preview: '{"response": "To get started with MLflow, first install it with
+  pip. Then you can start using the tracking API to log your experiments."}'
+state: OK
+trace_id: tr-83665f73ba697123eed8d291ab0e03dc
+trace_location:
+  mlflow_experiment:
+    experiment_id: '231420760229797967'
+  type: MLFLOW_EXPERIMENT

@@ -1,0 +1,39 @@
+{
+  "name": "weekly_sku_ts",
+  "rows": 406362,
+  "columns": 15,
+  "null_counts": {
+    "Week Start": 0,
+    "Skuerp": 0,
+    "SKU": 0,
+    "Size": 0,
+    "Descr": 0,
+    "Division": 0,
+    "Brand": 0,
+    "Category": 0,
+    "Subcate": 0,
+    "Gender": 0,
+    "Color": 0,
+    "Product Life Cycle": 0,
+    "Inventory Type": 0,
+    "Sales Qty": 0,
+    "Sales Amount": 0
+  },
+  "dtypes": {
+    "Week Start": "datetime64[ns]",
+    "Skuerp": "object",
+    "SKU": "object",
+    "Size": "object",
+    "Descr": "object",
+    "Division": "object",
+    "Brand": "object",
+    "Category": "object",
+    "Subcate": "object",
+    "Gender": "object",
+    "Color": "object",
+    "Product Life Cycle": "object",
+    "Inventory Type": "object",
+    "Sales Qty": "float64",
+    "Sales Amount": "float64"
+  }
+}

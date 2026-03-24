@@ -1,0 +1,14 @@
+assessment_id: a-5617b95d722a49bc88732e5647cd600a
+assessment_name: expected_response
+create_time: '2026-03-06T03:47:33.263Z'
+expectation:
+  value: 'SparseFormer: New transformer with 12% accuracy gain and 40% memory reduction.
+    Uses O(n log n) sparse attention and dynamic positional encoding.'
+last_update_time: '2026-03-06T03:47:33.263Z'
+metadata:
+  demo: 'true'
+source:
+  source_id: demo_annotator
+  source_type: HUMAN
+trace_id: tr-033915184b0fdfbcfeb9ec714780ceea
+valid: true

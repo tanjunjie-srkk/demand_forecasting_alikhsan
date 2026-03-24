@@ -1,0 +1,14 @@
+assessment_id: a-2a10e1c10b0241368626020ac9b5f45b
+assessment_name: expected_response
+create_time: '2026-03-06T03:47:33.275Z'
+expectation:
+  value: '$10,000 at 5% annual compound interest for 10 years = $16,288.95. Total
+    interest earned: $6,288.95.'
+last_update_time: '2026-03-06T03:47:33.275Z'
+metadata:
+  demo: 'true'
+source:
+  source_id: demo_annotator
+  source_type: HUMAN
+trace_id: tr-06192c4ce63e14e5f49a6829440ba9ca
+valid: true

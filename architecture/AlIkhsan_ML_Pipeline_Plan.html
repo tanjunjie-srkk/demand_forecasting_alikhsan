@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Al-Ikhsan Demand Forecasting — ML Pipeline Plan</title>
+<style>
+  :root {
+    --blue: #1a56db; --blue-light: #e8f0fd; --blue-mid: #c3d4fa;
+    --green: #057a55; --green-light: #def7ec;
+    --amber: #92400e; --amber-light: #fef3c7;
+    --red: #9b1c1c; --red-light: #fde8e8;
+    --purple: #5521b5; --purple-light: #edebfe;
+    --gray: #374151; --gray-light: #f9fafb; --gray-mid: #e5e7eb;
+    --border: #d1d5db;
+    --font: 'Segoe UI', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); font-size: 14px; color: var(--gray); background: #fff; line-height: 1.6; }
+
+  /* NAV */
+  .nav { position: sticky; top: 0; background: #1e293b; z-index: 100; padding: 0 32px; display: flex; align-items: center; gap: 4px; overflow-x: auto; }
+  .nav a { color: #94a3b8; text-decoration: none; font-size: 12px; padding: 14px 10px; white-space: nowrap; border-bottom: 2px solid transparent; transition: all .2s; }
+  .nav a:hover { color: #fff; border-bottom-color: var(--blue); }
+
+  /* LAYOUT */
+  .page { max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, #1e293b 0%, #1a3a6b 100%); color: #fff; padding: 40px 40px 32px; border-radius: 12px; margin-bottom: 40px; }
+  .hero h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+  .hero .sub { color: #94a3b8; font-size: 14px; margin-bottom: 24px; }
+  .hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+  .hero-card { background: rgba(255,255,255,.08); border-radius: 8px; padding: 14px 16px; }
+  .hero-card .label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+  .hero-card .value { font-size: 22px; font-weight: 700; color: #fff; }
+  .hero-card .detail { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+  /* SECTION */
+  .section { margin-bottom: 48px; }
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--blue); }
+  .section-num { background: var(--blue); color: #fff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .section-header h2 { font-size: 20px; font-weight: 700; color: #1e293b; }
+  h3 { font-size: 15px; font-weight: 700; color: #1e293b; margin: 20px 0 10px; }
+  h4 { font-size: 13px; font-weight: 700; color: var(--gray); margin: 14px 0 6px; }
+  p { margin-bottom: 10px; }
+
+  /* TABLE */
+  .tbl-wrap { overflow-x: auto; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { background: #1e293b; color: #fff; padding: 9px 12px; text-align: left; font-weight: 600; font-size: 12px; }
+  tbody td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tbody tr:nth-child(even) td { background: var(--gray-light); }
+  tbody tr:hover td { background: var(--blue-light); }
+
+  /* BADGES */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-amber { background: var(--amber-light); color: var(--amber); }
+  .badge-red { background: var(--red-light); color: var(--red); }
+  .badge-purple { background: var(--purple-light); color: var(--purple); }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 14px 0; }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: #fff; }
+  .card.blue { border-top: 3px solid var(--blue); }
+  .card.green { border-top: 3px solid #10b981; }
+  .card.amber { border-top: 3px solid #f59e0b; }
+  .card.red { border-top: 3px solid #ef4444; }
+  .card.purple { border-top: 3px solid #8b5cf6; }
+  .card h4 { margin-top: 0; font-size: 13px; }
+  .card ul { padding-left: 16px; margin-top: 6px; }
+  .card ul li { margin-bottom: 3px; font-size: 12px; }
+
+  /* CALLOUTS */
+  .callout { border-radius: 8px; padding: 14px 16px; margin: 14px 0; border-left: 4px solid; }
+  .callout.info { background: var(--blue-light); border-color: var(--blue); }
+  .callout.warn { background: var(--amber-light); border-color: #f59e0b; }
+  .callout.danger { background: var(--red-light); border-color: #ef4444; }
+  .callout.success { background: var(--green-light); border-color: #10b981; }
+  .callout strong { display: block; margin-bottom: 4px; font-size: 13px; }
+
+  /* CODE */
+  .code-block { background: #0f172a; color: #e2e8f0; padding: 16px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.7; margin: 12px 0; overflow-x: auto; }
+  .code-block .comment { color: #64748b; }
+  .code-block .keyword { color: #93c5fd; }
+  .code-block .string { color: #86efac; }
+  .code-block .func { color: #fde68a; }
+
+  /* DO/DON'T */
+  .do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
+  .do-box { background: var(--green-light); border: 1px solid #6ee7b7; border-radius: 8px; padding: 14px; }
+  .dont-box { background: var(--red-light); border: 1px solid #fca5a5; border-radius: 8px; padding: 14px; }
+  .do-box h4 { color: var(--green); margin-top: 0; }
+  .dont-box h4 { color: var(--red); margin-top: 0; }
+  .do-box ul, .dont-box ul { padding-left: 16px; font-size: 12px; }
+  .do-box li, .dont-box li { margin-bottom: 4px; }
+
+  /* PRIORITY STARS */
+  .star-hi { color: #f59e0b; }
+
+  /* STEP LIST */
+  .steps { counter-reset: step; list-style: none; padding: 0; }
+  .steps li { counter-increment: step; display: flex; gap: 14px; margin-bottom: 14px; }
+  .steps li::before { content: counter(step); background: var(--blue); color: #fff; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* PIPELINE FLOW */
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 16px 0; }
+  .flow-step { background: #1e293b; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .flow-arrow { color: var(--blue); font-size: 18px; font-weight: 700; }
+
+  ul { padding-left: 20px; }
+  li { margin-bottom: 4px; }
+
+  @media(max-width:600px) { .do-dont { grid-template-columns: 1fr; } .hero-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="#overview">Overview</a>
+  <a href="#data">Data Understanding</a>
+  <a href="#cleaning">Cleaning</a>
+  <a href="#features">Feature Engineering</a>
+  <a href="#selection">Feature Selection</a>
+  <a href="#external">External Data</a>
+  <a href="#modeling">Modeling</a>
+  <a href="#evaluation">Evaluation</a>
+  <a href="#deployment">Deployment</a>
+</nav>
+
+<div class="page">
+
+<!-- HERO -->
+<div class="hero" id="overview">
+  <h1>Al-Ikhsan Sports — Demand Forecasting ML Pipeline</h1>
+  <p class="sub">Built from actual data: GTI · GTO · Outlet Master · SKU Master · Stock Lock &nbsp;|&nbsp; Malaysia Sports Retail &nbsp;|&nbsp; POC Phase</p>
+  <div class="hero-grid">
+    <div class="hero-card">
+      <div class="label">Sales records (GTO)</div>
+      <div class="value">222,507</div>
+      <div class="detail">Jan 2024 – Feb 2026</div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Replenishment (GTI)</div>
+      <div class="value">422,264</div>
+      <div class="detail">Jan 2024 – Feb 2026</div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Unique SKUERPs</div>
+      <div class="value">16,842</div>
+      <div class="detail">FTW · APP · EQT</div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Active outlets</div>
+      <div class="value">207</div>
+      <div class="detail">424 total in master</div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Peak sales month</div>
+      <div class="value">Aug 2025</div>
+      <div class="detail">54,451 units</div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Locked stock</div>
+      <div class="value">2.4M</div>
+      <div class="detail">Across 172 outlets</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 1: PROJECT OVERVIEW -->
+<!-- ============================================================ -->
+<div class="section" id="overview-detail">
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <h2>Project Overview</h2>
+  </div>
+
+  <h3>Objective</h3>
+  <p>Build a machine learning demand forecasting system that predicts the number of units to be sold per SKU per outlet per week (or month), enabling Al-Ikhsan to optimize replenishment, reduce stockouts, and minimize overstock across 207+ active outlets in Malaysia.</p>
+
+  <h3>Data Architecture — How the Tables Connect</h3>
+  <div class="callout info">
+    <strong>Key insight from your actual data</strong>
+    GTO (Goods Transfer Out) = <strong>Sales proxy</strong> — negative quantities represent items leaving inventory (sold or transferred). GTI (Goods Transfer In) = <strong>Replenishment proxy</strong> — positive quantities represent stock arriving at outlet. These are your core transactional tables. The SKU Master and Outlet Master are dimension tables for enrichment.
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Table</th><th>Role in Pipeline</th><th>Grain</th><th>Key columns</th><th>Rows</th></tr></thead>
+      <tbody>
+        <tr><td><strong>POC_AI_GTO_ANALYSIS</strong></td><td><span class="badge badge-blue">Target (Sales)</span></td><td>Outlet × Skuerp × Date</td><td>Outlet, Skuerp, GTO Date, GTO Qty</td><td>222,507</td></tr>
+        <tr><td><strong>POC_AI_GTI_ANALYSIS</strong></td><td><span class="badge badge-green">Replenishment signal</span></td><td>Outlet × Skuerp × Date</td><td>Outlet, Skuerp, GTI Date, GTI Qty</td><td>422,264</td></tr>
+        <tr><td><strong>POC_AI_OUTLET_MASTER</strong></td><td><span class="badge badge-amber">Store dimension</span></td><td>Outlet</td><td>Region, State, Property Type, Shop Category, Area SQFT</td><td>424</td></tr>
+        <tr><td><strong>POC_AI_SKUERP_MASTER</strong></td><td><span class="badge badge-purple">Product dimension</span></td><td>Skuerp</td><td>Division, Brand, Category, Subcate, Gender, Unit Retail</td><td>88,095</td></tr>
+        <tr><td><strong>POC_AI_STOCK_LOCK</strong></td><td><span class="badge badge-red">Inventory constraint</span></td><td>Outlet × Division</td><td>FTW, APP, EQT, Grand Total</td><td>172</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="flow">
+    <div class="flow-step">GTO (Sales)</div><div class="flow-arrow">+</div>
+    <div class="flow-step">GTI (Replenishment)</div><div class="flow-arrow">→</div>
+    <div class="flow-step">Aggregate by week/month</div><div class="flow-arrow">→</div>
+    <div class="flow-step">Join SKU Master</div><div class="flow-arrow">→</div>
+    <div class="flow-step">Join Outlet Master</div><div class="flow-arrow">→</div>
+    <div class="flow-step">Add Stock Lock</div><div class="flow-arrow">→</div>
+    <div class="flow-step">Feature Engineering</div><div class="flow-arrow">→</div>
+    <div class="flow-step">ML Model</div><div class="flow-arrow">→</div>
+    <div class="flow-step">Forecast Output</div>
+  </div>
+
+  <h3>Forecasting Target Definition</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Target variable</th><th>Formula</th><th>Grain</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>weekly_sales_qty</strong></td><td>SUM(ABS(GTO Qty)) per Outlet × Skuerp × ISO_Week</td><td>Outlet-SKU-Week</td><td>Primary target for replenishment planning</td></tr>
+        <tr><td><strong>monthly_sales_qty</strong></td><td>SUM(ABS(GTO Qty)) per Outlet × Skuerp × Month</td><td>Outlet-SKU-Month</td><td>Use for seasonal pattern analysis</td></tr>
+        <tr><td><strong>division_weekly_qty</strong></td><td>SUM by FTW / APP / EQT per Outlet per week</td><td>Outlet-Division-Week</td><td>Use for store-level allocation</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 2: DATA UNDERSTANDING -->
+<!-- ============================================================ -->
+<div class="section" id="data">
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <h2>Data Understanding</h2>
+  </div>
+
+  <h3>2.1 Dataset Profiles — What We Found in Your Data</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Table</th><th>Issue Found</th><th>Severity</th><th>Action Required</th></tr></thead>
+      <tbody>
+        <tr><td>GTO</td><td>3,519 duplicate (Outlet × Skuerp × Date) combinations</td><td><span class="badge badge-red">High</span></td><td>Deduplicate or aggregate (sum qty) before training</td></tr>
+        <tr><td>GTO</td><td>All GTO Qty values are negative (min=-125, max=-1)</td><td><span class="badge badge-green">Expected</span></td><td>Convert to positive: sales_qty = ABS(GTO Qty)</td></tr>
+        <tr><td>GTI</td><td>Max single replenishment = 264 units — possible bulk orders</td><td><span class="badge badge-amber">Medium</span></td><td>Flag as bulk replenishment event; investigate outliers > 50</td></tr>
+        <tr><td>SKU Master</td><td>48,880 / 88,095 rows have NULL Color (~55%)</td><td><span class="badge badge-amber">Medium</span></td><td>Fill with "UNKNOWN"; don't use Color as primary feature</td></tr>
+        <tr><td>SKU Master</td><td>64 SKUs have Unit Retail = 0</td><td><span class="badge badge-red">High</span></td><td>Flag as FREE_GIFT or DATA_ERROR; exclude from price-based features</td></tr>
+        <tr><td>SKU Master</td><td>4 NULL values in Product Life Cycle</td><td><span class="badge badge-green">Low</span></td><td>Fill with "UNKNOWN"</td></tr>
+        <tr><td>SKU Master</td><td>Encoding error (UTF-8 fails, must use latin1)</td><td><span class="badge badge-amber">Medium</span></td><td>Always read with encoding='latin1', on_bad_lines='skip'</td></tr>
+        <tr><td>Outlet Master</td><td>42 NULL Kluster, 70 NULL Store Banner</td><td><span class="badge badge-amber">Medium</span></td><td>Fill Kluster from Shop Category logic; Banner from Outlet Name</td></tr>
+        <tr><td>Outlet Master</td><td>424 total but only 207 active — 217 inactive/clearance/event</td><td><span class="badge badge-amber">Medium</span></td><td>Filter to Status='ACTIVE' for regular demand forecasting</td></tr>
+        <tr><td>Stock Lock</td><td>Only 172 outlet records — not all active outlets represented</td><td><span class="badge badge-amber">Medium</span></td><td>Left join; missing outlets set to 0 locked stock</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>2.2 Sales Distribution by Segment (from your GTO data)</h3>
+  <div class="card-grid">
+    <div class="card blue">
+      <h4>By Division</h4>
+      <ul>
+        <li>FTW (Footwear): 212,649 units — <strong>54.6%</strong></li>
+        <li>APP (Apparel): 108,226 units — <strong>27.8%</strong></li>
+        <li>EQT (Equipment): 71,417 units — <strong>18.3%</strong> (avg 3.34/tx — bulk)</li>
+      </ul>
+    </div>
+    <div class="card green">
+      <h4>Top Categories</h4>
+      <ul>
+        <li>Football: 150,551 (38.6%)</li>
+        <li>Lifestyle: 87,637 (22.5%)</li>
+        <li>Running: 63,801 (16.4%)</li>
+        <li>Sandal: 36,167 (9.3%)</li>
+        <li>Training: 28,876 (7.4%)</li>
+      </ul>
+    </div>
+    <div class="card amber">
+      <h4>By Region</h4>
+      <ul>
+        <li>Central: 149,623 (38.3%)</li>
+        <li>Southern: 105,142 (26.9%)</li>
+        <li>East Coast: 69,536 (17.8%)</li>
+        <li>Northern: 67,991 (17.4%)</li>
+      </ul>
+    </div>
+    <div class="card purple">
+      <h4>Price Tiers in SKU Master</h4>
+      <ul>
+        <li>Premium MYR 200–400: 32,922 SKUs (37.4%)</li>
+        <li>Mid MYR 100–200: 27,342 SKUs (31.0%)</li>
+        <li>Budget &lt;MYR 100: 14,753 SKUs (16.7%)</li>
+        <li>Luxury &gt;MYR 400: 13,014 SKUs (14.8%)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>2.3 Monthly Sales Trend — Key Observations</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Month</th><th>Sales Qty</th><th>Pattern Note</th></tr></thead>
+      <tbody>
+        <tr><td>Jan 2024</td><td>5,970</td><td>Low — partial data / post-holiday</td></tr>
+        <tr><td>Mar 2024</td><td>20,101</td><td><span class="badge badge-blue">Spike</span> — School sports season / Hari Raya prep</td></tr>
+        <tr><td>Nov 2024</td><td>30,457</td><td><span class="badge badge-blue">Spike</span> — 11.11 mega sale</td></tr>
+        <tr><td>May 2025</td><td>25,287</td><td><span class="badge badge-blue">Spike</span> — Hari Raya 2025 (late April–May)</td></tr>
+        <tr><td>Jul 2025</td><td>35,304</td><td><span class="badge badge-blue">High</span> — Mid-year sale / school holidays</td></tr>
+        <tr><td>Aug 2025</td><td>54,451</td><td><span class="badge badge-red">Peak of entire dataset</span> — Investigate cause (promotion / event?)</td></tr>
+        <tr><td>Sep 2025</td><td>18,682</td><td>Sharp drop post-Aug — possible stockout or post-campaign trough</td></tr>
+        <tr><td>Feb 2026</td><td>64</td><td>Incomplete month — exclude from training</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn">
+    <strong>⚠ Aug 2025 anomaly requires investigation</strong>
+    The Aug 2025 spike (54,451 units) is 3× the average monthly volume. Before training, determine if this was a legitimate promotion, a data entry error, or a system migration artifact. Check GTI data for the same month — GTI was only 27,676 in Aug 2025, meaning sales far exceeded replenishment, suggesting either existing stock drawdown or a data quality issue.
+  </div>
+
+  <h3>2.4 Replenishment vs Sales Gap Analysis</h3>
+  <p>A critical diagnostic: compare GTI (stock in) vs GTO (stock out) by month to detect imbalance periods that signal either stockout risk or overstock buildup.</p>
+  <div class="code-block">
+<span class="comment"># GTI vs GTO gap analysis</span>
+gti_monthly = gti.groupby(gti['GTI Date'].dt.to_period('M'))['GTI Qty'].sum()
+gto_monthly = gto.groupby(gto['GTO Date'].dt.to_period('M'))['sales_qty'].sum()
+gap = pd.DataFrame({'gti': gti_monthly, 'gto': gto_monthly})
+gap['net_flow'] = gap['gti'] - gap['gto']
+gap['coverage_ratio'] = gap['gti'] / gap['gto']  <span class="comment"># ratio < 1 = sold more than received</span>
+gap['stockout_risk'] = gap['coverage_ratio'] < 1.2  <span class="comment"># flag if replenishment < 120% of sales</span>
+  </div>
+
+  <h3>2.5 Suggested Visualizations for EDA</h3>
+  <ul>
+    <li><strong>Monthly sales bar chart</strong> — GTO qty by month, coloured by Division (FTW/APP/EQT), with Hari Raya/CNY/school holiday markers overlaid</li>
+    <li><strong>GTI vs GTO dual-axis line chart</strong> — show replenishment lead/lag vs actual sales by month</li>
+    <li><strong>Heatmap: Outlet × Month</strong> — sales density, coloured by sales_qty; reveals outlet-level seasonality patterns</li>
+    <li><strong>Category sales mix pie chart</strong> — Football 38.6% dominance is critical context for the model</li>
+    <li><strong>Boxplot: Unit Retail by Category</strong> — shows price range within each sport category</li>
+    <li><strong>Bar chart: Sales by Region × Division</strong> — Central/Southern dominate FTW; East Coast may over-index on Football</li>
+    <li><strong>SKU longtail distribution</strong> — rank SKUs by total sales volume; expect 80/20 Pareto (top 20% of SKUs = 80% of sales)</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 3: DATA CLEANING -->
+<!-- ============================================================ -->
+<div class="section" id="cleaning">
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <h2>Data Cleaning & Preprocessing</h2>
+  </div>
+
+  <div class="callout danger">
+    <strong>🚨 Critical: 3,519 duplicate GTO records detected in your data</strong>
+    The GTO table has 3,519 rows where (Outlet, Skuerp, GTO Date) is duplicated. These must be resolved before any aggregation or model training. Treating them as separate transactions will overstate sales volume.
+  </div>
+
+  <h3>3.1 Step-by-Step Cleaning Pipeline</h3>
+  <ol class="steps">
+    <li>
+      <div>
+        <strong>Load with correct encoding and fix GTO quantity sign</strong>
+        <div class="code-block">
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+gto = pd.read_csv(<span class="string">'POC_AI_GTO_ANALYSIS.csv'</span>)
+gti = pd.read_csv(<span class="string">'POC_AI_GTI_ANALYSIS.csv'</span>)
+sku = pd.read_csv(<span class="string">'POC_AI_SKUERP_MASTER.csv'</span>, encoding=<span class="string">'latin1'</span>, on_bad_lines=<span class="string">'skip'</span>)
+outlet = pd.read_csv(<span class="string">'POC_AI_OUTLET_MASTER.csv'</span>)
+stock = pd.read_csv(<span class="string">'POC_AI_STOCK_LOCK.csv'</span>, encoding=<span class="string">'latin1'</span>)
+
+<span class="comment"># Convert sales qty to positive</span>
+gto[<span class="string">'sales_qty'</span>] = gto[<span class="string">'GTO Qty'</span>].abs()
+gto[<span class="string">'GTO Date'</span>] = pd.to_datetime(gto[<span class="string">'GTO Date'</span>])
+gti[<span class="string">'GTI Date'</span>] = pd.to_datetime(gti[<span class="string">'GTI Date'</span>])
+        </div>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Resolve GTO duplicate transactions</strong>
+        <div class="code-block">
+<span class="comment"># Check duplicate nature before deciding</span>
+dupes = gto[gto.duplicated(subset=[<span class="string">'Outlet'</span>,<span class="string">'Skuerp'</span>,<span class="string">'GTO Date'</span>], keep=<span class="string">False</span>)]
+print(dupes.sort_values([<span class="string">'Outlet'</span>,<span class="string">'Skuerp'</span>,<span class="string">'GTO Date'</span>]).head(10))
+
+<span class="comment"># Option A: Sum qty if duplicates are partial shipments (RECOMMENDED)</span>
+gto_clean = gto.groupby([<span class="string">'Outlet'</span>,<span class="string">'Skuerp'</span>,<span class="string">'GTO Date'</span>], as_index=<span class="keyword">False</span>).agg(
+    sales_qty=(<span class="string">'sales_qty'</span>, <span class="string">'sum'</span>)
+)
+<span class="comment"># Option B: Keep first if duplicates are data entry errors</span>
+<span class="comment"># gto_clean = gto.drop_duplicates(subset=['Outlet','Skuerp','GTO Date'], keep='first')</span>
+        </div>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Exclude inactive / non-standard outlets</strong>
+        <div class="code-block">
+<span class="comment"># Keep only regular trading outlets for demand forecasting</span>
+active_outlets = outlet[
+    (outlet[<span class="string">'Status'</span>] == <span class="string">'ACTIVE'</span>) &
+    (outlet[<span class="string">'Kluster'</span>].isin([<span class="string">'Outlet'</span>])) &
+    (~outlet[<span class="string">'Shop Category'</span>].isin([<span class="string">'CLEARANCE'</span>, <span class="string">'WAREHOUSE'</span>, <span class="string">'HQ'</span>, <span class="string">'EVENT'</span>]))
+][<span class="string">'Outlet'</span>].unique()
+
+gto_clean = gto_clean[gto_clean[<span class="string">'Outlet'</span>].isin(active_outlets)]
+        </div>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Fix SKU Master data quality issues</strong>
+        <div class="code-block">
+<span class="comment"># Handle nulls</span>
+sku[<span class="string">'Color'</span>] = sku[<span class="string">'Color'</span>].fillna(<span class="string">'UNKNOWN'</span>)
+sku[<span class="string">'Product Life Cycle'</span>] = sku[<span class="string">'Product Life Cycle'</span>].fillna(<span class="string">'UNKNOWN'</span>)
+
+<span class="comment"># Flag zero-price SKUs (likely free gifts or errors)</span>
+sku[<span class="string">'is_free_gift'</span>] = (sku[<span class="string">'Unit Retail'</span>] == 0).astype(int)
+
+<span class="comment"># Create price tier</span>
+sku[<span class="string">'price_tier'</span>] = pd.cut(
+    sku[<span class="string">'Unit Retail'</span>],
+    bins=[0, 100, 200, 400, 9999],
+    labels=[<span class="string">'budget'</span>, <span class="string">'mid'</span>, <span class="string">'premium'</span>, <span class="string">'luxury'</span>]
+)
+        </div>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Build master sales table with all dimensions joined</strong>
+        <div class="code-block">
+sales = gto_clean.merge(
+    sku[[<span class="string">'Skuerp'</span>,<span class="string">'Division'</span>,<span class="string">'Brand'</span>,<span class="string">'Category'</span>,
+         <span class="string">'Subcate'</span>,<span class="string">'Gender'</span>,<span class="string">'Unit Retail'</span>,<span class="string">'price_tier'</span>,<span class="string">'is_free_gift'</span>]],
+    on=<span class="string">'Skuerp'</span>, how=<span class="string">'left'</span>
+).merge(
+    outlet[[<span class="string">'Outlet'</span>,<span class="string">'Region'</span>,<span class="string">'State'</span>,<span class="string">'Shop Category'</span>,
+            <span class="string">'Property Type'</span>,<span class="string">'Kluster'</span>,<span class="string">'Area SQFT'</span>]],
+    on=<span class="string">'Outlet'</span>, how=<span class="string">'left'</span>
+)
+<span class="comment"># Exclude free gifts from demand model</span>
+sales = sales[sales[<span class="string">'is_free_gift'</span>] == 0]
+        </div>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Aggregate to weekly grain — the model's input unit</strong>
+        <div class="code-block">
+sales[<span class="string">'year_week'</span>] = sales[<span class="string">'GTO Date'</span>].dt.isocalendar().year.astype(str) + <span class="string">'-W'</span> + \
+                   sales[<span class="string">'GTO Date'</span>].dt.isocalendar().week.astype(str).str.zfill(2)
+sales[<span class="string">'week_start'</span>] = sales[<span class="string">'GTO Date'</span>] - pd.to_timedelta(sales[<span class="string">'GTO Date'</span>].dt.dayofweek, unit=<span class="string">'d'</span>)
+
+weekly = sales.groupby([<span class="string">'Outlet'</span>,<span class="string">'Skuerp'</span>,<span class="string">'week_start'</span>], as_index=<span class="keyword">False</span>).agg(
+    sales_qty=(<span class="string">'sales_qty'</span>, <span class="string">'sum'</span>),
+    tx_count=(<span class="string">'sales_qty'</span>, <span class="string">'count'</span>)
+)
+        </div>
+      </div>
+    </li>
+    <li>
+      <div>
+        <strong>Create full date spine — handle zero-sales weeks correctly</strong>
+        <div class="code-block">
+<span class="comment"># Generate all Outlet × Skuerp × Week combinations for active period</span>
+all_outlets = weekly[<span class="string">'Outlet'</span>].unique()
+all_skus = weekly[<span class="string">'Skuerp'</span>].unique()
+all_weeks = pd.date_range(<span class="string">'2024-01-01'</span>, <span class="string">'2026-01-31'</span>, freq=<span class="string">'W-MON'</span>)
+
+spine = pd.MultiIndex.from_product(
+    [all_outlets, all_skus, all_weeks],
+    names=[<span class="string">'Outlet'</span>,<span class="string">'Skuerp'</span>,<span class="string">'week_start'</span>]
+).to_frame(index=<span class="keyword">False</span>)
+
+weekly_full = spine.merge(weekly, on=[<span class="string">'Outlet'</span>,<span class="string">'Skuerp'</span>,<span class="string">'week_start'</span>], how=<span class="string">'left'</span>)
+weekly_full[<span class="string">'sales_qty'</span>] = weekly_full[<span class="string">'sales_qty'</span>].fillna(0)
+<span class="comment"># Note: zero_sales does NOT mean stockout — add stockout flag separately</span>
+        </div>
+      </div>
+    </li>
+  </ol>
+
+  <h3>3.2 Business-Aware Cleaning Rules</h3>
+  <div class="do-dont">
+    <div class="do-box">
+      <h4>✅ DO</h4>
+      <ul>
+        <li>Sum duplicate GTO records for the same outlet-SKU-date (treat as partial deliveries)</li>
+        <li>Exclude CLEARANCE, WAREHOUSE, HQ, EVENT outlets from regular demand forecasting</li>
+        <li>Convert GTO Qty to absolute value immediately after load</li>
+        <li>Keep the Feb 2026 partial month records but exclude from training set</li>
+        <li>Flag the Aug 2025 anomaly spike with a binary column for the model to learn from</li>
+        <li>Preserve zero-sales weeks in the spine — the model needs them</li>
+        <li>Use GTI data as a lead feature (replenishment signal) not as a target</li>
+      </ul>
+    </div>
+    <div class="dont-box">
+      <h4>❌ DON'T</h4>
+      <ul>
+        <li>Drop zero-sales records — zeros are valid demand signals (or stockout signals)</li>
+        <li>Train on GTO Qty with negative values — always use ABS()</li>
+        <li>Include Clearance/Event outlets in the regular demand model — they distort patterns</li>
+        <li>Use Unit Retail = 0 SKUs in price-based features — they are free gifts</li>
+        <li>Assume Feb 2026 is low demand — it's incomplete data</li>
+        <li>Ignore the encoding error in SKU master — it causes data truncation</li>
+        <li>Mix Outlet-level and SKU-level aggregations without a clear grain definition</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 4: FEATURE ENGINEERING -->
+<!-- ============================================================ -->
+<div class="section" id="features">
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <h2>Feature Engineering</h2>
+  </div>
+  <p>All features below are derived from your 5 actual tables. Each feature includes the source table and specific column references.</p>
+
+  <h3>4A. Time-Based Features</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Feature</th><th>Type</th><th>Derivation</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td>week_of_year</td><td>Numerical (1–52)</td><td>GTO Date → dt.isocalendar().week</td><td><span class="star-hi">★★★</span></td></tr>
+        <tr><td>month</td><td>Numerical (1–12)</td><td>GTO Date → dt.month</td><td><span class="star-hi">★★★</span></td></tr>
+        <tr><td>quarter</td><td>Categorical (Q1–Q4)</td><td>GTO Date → dt.quarter</td><td>★★☆</td></tr>
+        <tr><td>day_of_week</td><td>Categorical (0–6)</td><td>GTO Date → dt.dayofweek</td><td>★★☆</td></tr>
+        <tr><td>is_weekend</td><td>Binary</td><td>day_of_week >= 5 → 1</td><td>★★☆</td></tr>
+        <tr><td>is_hari_raya_week</td><td>Binary</td><td>1 for 3 weeks pre + 1 week post Hari Raya (Hijri calendar)</td><td><span class="star-hi">★★★</span></td></tr>
+        <tr><td>is_cny_week</td><td>Binary</td><td>1 for 2 weeks pre-Chinese New Year (lunar calendar)</td><td><span class="star-hi">★★★</span></td></tr>
+        <tr><td>is_back_to_school_jan</td><td>Binary</td><td>1 for Jan weeks 1–3 (Malaysian school calendar)</td><td><span class="star-hi">★★★</span></td></tr>
+        <tr><td>is_back_to_school_jul</td><td>Binary</td><td>1 for Jul weeks 1–3</td><td><span class="star-hi">★★★</span></td></tr>
+        <tr><td>is_1111</td><td>Binary</td><td>1 for week containing Nov 11 ± 3 days</td><td><span class="star-hi">★★★</span></td></tr>
+        <tr><td>is_1212</td><td>Binary</td><td>1 for week containing Dec 12 ± 3 days</td><td>★★☆</td></tr>
+        <tr><td>is_payday_window</td><td>Binary</td><td>Day 25–31 and 1–5 of month → 1</td><td><span class="star-hi">★★★</span></td></tr>
+        <tr><td>days_to_next_holiday</td><td>Numerical</td><td>Min distance to next public holiday — captures lead-up demand</td><td>★★☆</td></tr>
+        <tr><td>sin_week / cos_week</td><td>Numerical</td><td>sin(2π × week/52), cos(2π × week/52) — cyclical encoding</td><td>★★☆</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4B. Lag Features (from GTO)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Feature</th><th>Window</th><th>Business rationale</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td>lag_1w_sales</td><td>7 days</td><td>Last week's sales — strongest autocorrelation signal</td><td><span class="star-hi">★★★</span></td></tr>
+        <tr><td>lag_2w_sales</td><td>14 days</td><td>2-week-ago signal — for products with biweekly demand cycles</td><td>★★☆</td></tr>
+        <tr><td>lag_4w_sales</td><td>28 days</td><td>Same week 4 weeks ago — captures monthly payday cycle</td><td><span class="star-hi">★★★</span></td></tr>
+        <tr><td>lag_52w_sales</td><td>364 days</td><td>Same week last year — captures Hari Raya floating date effect</td><td>★★☆</td></tr>
+        <tr><td>lag_1w_gti</td><td>7 days GTI</td><td>Did replenishment arrive last week? Stock availability signal</td><td>★★☆</td></tr>
+        <tr><td>lag_4w_gti</td><td>28 days GTI</td><td>Was the store well-stocked last month? Lead replenishment signal</td><td>★★☆</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4C. Rolling Statistics (from GTO)</h3>
+  <div class="code-block">
+<span class="comment"># Compute per Outlet × Skuerp group</span>
+g = weekly_full.sort_values(<span class="string">'week_start'</span>).groupby([<span class="string">'Outlet'</span>,<span class="string">'Skuerp'</span>])[<span class="string">'sales_qty'</span>]
+
+weekly_full[<span class="string">'roll_4w_mean'</span>]  = g.transform(<span class="keyword">lambda</span> x: x.rolling(4,  min_periods=1).mean().shift(1))
+weekly_full[<span class="string">'roll_8w_mean'</span>]  = g.transform(<span class="keyword">lambda</span> x: x.rolling(8,  min_periods=1).mean().shift(1))
+weekly_full[<span class="string">'roll_12w_mean'</span>] = g.transform(<span class="keyword">lambda</span> x: x.rolling(12, min_periods=1).mean().shift(1))
+weekly_full[<span class="string">'roll_4w_std'</span>]   = g.transform(<span class="keyword">lambda</span> x: x.rolling(4,  min_periods=2).std().shift(1))
+weekly_full[<span class="string">'roll_4w_max'</span>]   = g.transform(<span class="keyword">lambda</span> x: x.rolling(4,  min_periods=1).max().shift(1))
+
+<span class="comment"># CRITICAL: Always shift(1) — prevents data leakage (future info in training)</span>
+  </div>
+
+  <h3>4D. Product Features (from SKU Master)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Feature</th><th>Source column</th><th>Type</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>division</td><td>SKU.Division</td><td>Categorical</td><td>FTW / APP / EQT — your 3 core segments</td></tr>
+        <tr><td>category</td><td>SKU.Category</td><td>Categorical</td><td>Football dominates (38.6%) — key demand driver</td></tr>
+        <tr><td>subcategory</td><td>SKU.Subcate</td><td>Categorical</td><td>More granular than Category</td></tr>
+        <tr><td>gender</td><td>SKU.Gender</td><td>Categorical</td><td>MEN / WOMEN / JR B / JR G / UNISEX / etc.</td></tr>
+        <tr><td>unit_retail</td><td>SKU.Unit Retail</td><td>Numerical</td><td>Exclude Unit Retail = 0 records</td></tr>
+        <tr><td>price_tier</td><td>Derived from Unit Retail</td><td>Categorical</td><td>budget / mid / premium / luxury</td></tr>
+        <tr><td>product_life_cycle</td><td>SKU.Product Life Cycle</td><td>Categorical</td><td>INLINE / SMU / UNKNOWN</td></tr>
+        <tr><td>inventory_type</td><td>SKU.Inventory Type</td><td>Categorical</td><td>TRADE / etc.</td></tr>
+        <tr><td>is_kids</td><td>SKU.Gender contains JR/IF/KID/CH</td><td>Binary</td><td>Kids segment has strong B2S seasonality</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4E. Store Features (from Outlet Master)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Feature</th><th>Source column</th><th>Type</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>region</td><td>Outlet.Region</td><td>Categorical</td><td>Central dominates (38.3% of sales)</td></tr>
+        <tr><td>state</td><td>Outlet.State</td><td>Categorical</td><td>Selangor + KL + Johor = majority</td></tr>
+        <tr><td>property_type</td><td>Outlet.Property Type</td><td>Categorical</td><td>SHOPPLOT vs SHOPPING MALL have different demand patterns</td></tr>
+        <tr><td>shop_category</td><td>Outlet.Shop Category</td><td>Categorical</td><td>A/B/C/D tiers — Al-Ikhsan's own store classification</td></tr>
+        <tr><td>store_banner</td><td>Outlet.Store Banner</td><td>Categorical</td><td>AL-IKHSAN SPORTS vs FOOTBALL REPUBLIC — different assortment focus</td></tr>
+        <tr><td>area_sqft</td><td>Outlet.Area SQFT</td><td>Numerical</td><td>Larger stores have higher baseline capacity</td></tr>
+        <tr><td>stock_locked_ftw</td><td>StockLock.FTW</td><td>Numerical</td><td>Current locked FTW inventory — capacity constraint</td></tr>
+        <tr><td>stock_locked_total</td><td>StockLock.Grand Total</td><td>Numerical</td><td>Total locked stock — replenishment headroom signal</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4F. Inventory-Derived Features (GTI + GTO)</h3>
+  <div class="code-block">
+<span class="comment"># Net stock flow per week</span>
+gti_weekly = gti.groupby([<span class="string">'Outlet'</span>,<span class="string">'Skuerp'</span>,<span class="string">'week_start'</span>])[<span class="string">'GTI Qty'</span>].sum().reset_index(name=<span class="string">'gti_qty_week'</span>)
+
+weekly_full = weekly_full.merge(gti_weekly, on=[<span class="string">'Outlet'</span>,<span class="string">'Skuerp'</span>,<span class="string">'week_start'</span>], how=<span class="string">'left'</span>)
+weekly_full[<span class="string">'gti_qty_week'</span>] = weekly_full[<span class="string">'gti_qty_week'</span>].fillna(0)
+
+<span class="comment"># Replenishment received in last 4 weeks (leading signal)</span>
+weekly_full[<span class="string">'gti_4w_total'</span>] = weekly_full.groupby([<span class="string">'Outlet'</span>,<span class="string">'Skuerp'</span>])[<span class="string">'gti_qty_week'</span>] \
+    .transform(<span class="keyword">lambda</span> x: x.rolling(4, min_periods=0).sum().shift(1))
+
+<span class="comment"># Sell-through rate: how fast is this SKU being sold vs replenished?</span>
+weekly_full[<span class="string">'sellthrough_rate'</span>] = (
+    weekly_full[<span class="string">'roll_4w_mean'</span>] / (weekly_full[<span class="string">'gti_4w_total'</span>] + 1)
+).clip(0, 10)
+  </div>
+
+  <h3>4G. Interaction Features</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Interaction feature</th><th>Formula</th><th>Business rationale</th></tr></thead>
+      <tbody>
+        <tr><td>holiday_x_football</td><td>is_hari_raya_week × (category == 'FOOTBALL')</td><td>Football jersey demand peaks strongly during Hari Raya (gifting)</td></tr>
+        <tr><td>b2s_x_kids</td><td>is_back_to_school × is_kids</td><td>Kids footwear spikes during school enrollment periods</td></tr>
+        <tr><td>payday_x_premium</td><td>is_payday_window × (price_tier == 'premium')</td><td>Premium purchases cluster around salary credit dates</td></tr>
+        <tr><td>mall_x_1111</td><td>(property_type == 'SHOPPING MALL') × is_1111</td><td>Mall stores benefit more from mega sale traffic vs shoplots</td></tr>
+        <tr><td>running_x_q1q3</td><td>(category == 'RUNNING') × (quarter in [1,3])</td><td>Running events peak in Q1 (KL Marathon) and Q3</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 5: FEATURE SELECTION -->
+<!-- ============================================================ -->
+<div class="section" id="selection">
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <h2>Feature Selection</h2>
+  </div>
+
+  <h3>5.1 Data-Driven Methods</h3>
+  <div class="card-grid">
+    <div class="card blue">
+      <h4>Correlation Analysis</h4>
+      <ul>
+        <li>Spearman correlation for non-normal sales data</li>
+        <li>Target: sales_qty per week</li>
+        <li>Flag features with |corr| &lt; 0.02 as candidates for removal</li>
+        <li>Flag feature pairs with |corr| &gt; 0.85 for multicollinearity</li>
+        <li>Key expected: lag_1w_sales ≈ 0.55–0.75 with target</li>
+      </ul>
+    </div>
+    <div class="card green">
+      <h4>Tree-Based Importance</h4>
+      <ul>
+        <li>Train a LightGBM model with all features</li>
+        <li>Extract feature_importance(type='gain')</li>
+        <li>Keep top 30–40 features by cumulative importance</li>
+        <li>Expected top features: lag_1w, roll_4w_mean, is_hari_raya, category, region</li>
+      </ul>
+    </div>
+    <div class="card amber">
+      <h4>Permutation Importance</h4>
+      <ul>
+        <li>Shuffle each feature and measure MAPE degradation</li>
+        <li>More reliable than split-based importance</li>
+        <li>Use sklearn permutation_importance on validation set</li>
+        <li>Remove features where shuffling does NOT degrade MAPE</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>5.2 Business-Driven Feature Validation</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Feature</th><th>Keep?</th><th>Business justification specific to Al-Ikhsan</th></tr></thead>
+      <tbody>
+        <tr><td>is_hari_raya_week</td><td><span class="badge badge-green">Always keep</span></td><td>Football jerseys and lifestyle shoes are top gifting items during Raya. Your data shows Mar 2024 and May 2025 spikes align with pre-Raya periods.</td></tr>
+        <tr><td>is_back_to_school</td><td><span class="badge badge-green">Always keep</span></td><td>Kids (JR B/G, IF B/G, CH B/G) footwear demand is school-enrollment driven. Jan and Jul are the two Malaysian school term starts.</td></tr>
+        <tr><td>category (FOOTBALL)</td><td><span class="badge badge-green">Always keep</span></td><td>Football is 38.6% of your sales. Model must learn football-specific patterns separately from Running/Lifestyle.</td></tr>
+        <tr><td>region</td><td><span class="badge badge-green">Always keep</span></td><td>Central has 2× the sales of Northern/East Coast. Regional demand curves differ significantly.</td></tr>
+        <tr><td>property_type</td><td><span class="badge badge-green">Keep</span></td><td>Mall vs. Shoplot stores have fundamentally different foot-traffic patterns, especially during festive periods.</td></tr>
+        <tr><td>unit_retail</td><td><span class="badge badge-green">Keep</span></td><td>Price elasticity differs by Division — FTW premium items slow during inflation; value FTW holds steady.</td></tr>
+        <tr><td>stock_locked_total</td><td><span class="badge badge-amber">Conditional</span></td><td>Use as a capacity constraint signal, not a direct demand feature. High locked stock may suppress sales (no shelf space).</td></tr>
+        <tr><td>color</td><td><span class="badge badge-red">Likely drop</span></td><td>55% NULL in your SKU Master. Insufficient coverage for reliable signal. Revisit if color data is cleaned.</td></tr>
+        <tr><td>area_sqft</td><td><span class="badge badge-amber">Use as store segment</span></td><td>Bin into small/medium/large rather than using raw value. Raw sqft has high variance across outlet types.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>5.3 Multicollinearity Handling</h3>
+  <div class="code-block">
+<span class="comment"># Check VIF for numerical features</span>
+<span class="keyword">from</span> statsmodels.stats.outliers_influence <span class="keyword">import</span> variance_inflation_factor
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+num_features = [<span class="string">'lag_1w_sales'</span>, <span class="string">'lag_4w_sales'</span>, <span class="string">'roll_4w_mean'</span>, <span class="string">'roll_8w_mean'</span>,
+                <span class="string">'gti_4w_total'</span>, <span class="string">'unit_retail'</span>, <span class="string">'area_sqft'</span>]
+
+X = df[num_features].dropna()
+vif_data = pd.DataFrame({
+    <span class="string">'feature'</span>: num_features,
+    <span class="string">'VIF'</span>: [variance_inflation_factor(X.values, i) <span class="keyword">for</span> i <span class="keyword">in</span> range(len(num_features))]
+})
+<span class="comment"># Remove features with VIF > 10 (roll_4w_mean and roll_8w_mean likely collinear)</span>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 6: EXTERNAL DATA -->
+<!-- ============================================================ -->
+<div class="section" id="external">
+  <div class="section-header">
+    <div class="section-num">6</div>
+    <h2>External Data Integration</h2>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>External data</th><th>Source</th><th>Feature created</th><th>Join key</th><th>Why it matters for Al-Ikhsan</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Malaysian public holidays</strong></td><td>data.gov.my / manual table</td><td>is_public_holiday, holiday_name, days_to_holiday</td><td>week_start date</td><td>Hari Raya, CNY, Merdeka drive the biggest spikes in your monthly trend</td></tr>
+        <tr><td><strong>School holidays</strong></td><td>MOE Malaysia calendar</td><td>is_school_holiday, is_school_break_long</td><td>week_start date</td><td>School holiday = kids out of school = parents buying for kids. Also July school break drove Jul 2025 spike.</td></tr>
+        <tr><td><strong>Rainfall / weather</strong></td><td>data.gov.my / OpenWeatherMap API</td><td>weekly_rainfall_mm, is_high_rain_week</td><td>week_start × State</td><td>Monsoon season suppresses outdoor sports activity in East Coast (Terengganu/Kelantan) — affects football boots and outdoor shoes</td></tr>
+        <tr><td><strong>CPI Footwear index</strong></td><td>DOSM (Department of Statistics Malaysia)</td><td>cpi_footwear_idx, cpi_mom_change</td><td>Month</td><td>Inflation reduces discretionary spend in B40/M40 segments; visible in mid-tier FTW demand</td></tr>
+        <tr><td><strong>RON95 petrol price</strong></td><td>KPDNHEP weekly releases</td><td>ron95_price, ron95_change_pct</td><td>Week</td><td>Fuel price changes affect disposable income; lagged 4 weeks it predicts footfall in shoplot stores</td></tr>
+        <tr><td><strong>Sports events (Malaysia)</strong></td><td>Athletics Malaysia / FAM / BWF</td><td>marathon_in_4w, football_event_in_2w, badminton_event</td><td>week_start date</td><td>KL Standard Chartered Marathon, MSSD championships, AFF Cup/FAM matches drive category-specific spikes</td></tr>
+        <tr><td><strong>Shopee/Lazada sale calendar</strong></td><td>Public announcements</td><td>is_ecom_megasale, megasale_name</td><td>week_start date</td><td>11.11 drove your Nov 2024 spike (30,457 units). Your online channel (Ecom kluster) needs this signal.</td></tr>
+        <tr><td><strong>EPF / government cash transfers</strong></td><td>EPF, BUDI MADANI, STR announcements</td><td>is_epf_withdrawal_period, govt_aid_active</td><td>Month</td><td>EPF i-Sinar / i-Citra-type withdrawals created demand spikes — track announcement dates</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>How to Join External Data</h3>
+  <div class="code-block">
+<span class="comment"># Example: Malaysian public holidays table</span>
+holidays = pd.DataFrame({
+    <span class="string">'date'</span>: pd.to_datetime([<span class="string">'2024-04-10'</span>, <span class="string">'2025-03-31'</span>, <span class="string">'2024-02-10'</span>]),  <span class="comment"># Hari Raya, CNY etc.</span>
+    <span class="string">'holiday_name'</span>: [<span class="string">'Hari Raya 2024'</span>, <span class="string">'Hari Raya 2025'</span>, <span class="string">'CNY 2024'</span>]
+})
+
+<span class="comment"># Find nearest upcoming holiday for each week</span>
+<span class="keyword">def</span> days_to_next_holiday(date, holiday_dates):
+    future = holiday_dates[holiday_dates >= date]
+    <span class="keyword">return</span> (future.min() - date).days <span class="keyword">if</span> len(future) > 0 <span class="keyword">else</span> 999
+
+weekly_full[<span class="string">'days_to_holiday'</span>] = weekly_full[<span class="string">'week_start'</span>].apply(
+    <span class="keyword">lambda</span> d: days_to_next_holiday(d, holidays[<span class="string">'date'</span>])
+)
+
+<span class="comment"># Hari Raya window (3 weeks before, 1 week after)</span>
+weekly_full[<span class="string">'is_hari_raya_window'</span>] = (
+    (weekly_full[<span class="string">'days_to_holiday'</span>] <= 21) &
+    (weekly_full[<span class="string">'days_to_holiday'</span>] >= -7)
+).astype(int)
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 7: MODELING APPROACH -->
+<!-- ============================================================ -->
+<div class="section" id="modeling">
+  <div class="section-header">
+    <div class="section-num">7</div>
+    <h2>Modeling Approach</h2>
+  </div>
+
+  <h3>Recommended Model Stack for Al-Ikhsan POC</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Model</th><th>Use case</th><th>Pros</th><th>Cons</th><th>Recommended for</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Baseline: Moving Average</strong></td>
+          <td>POC benchmark</td>
+          <td>Zero training, explainable</td>
+          <td>No seasonality, no features</td>
+          <td>Set MAPE floor — model must beat this</td>
+        </tr>
+        <tr>
+          <td><strong>SARIMA / Prophet</strong></td>
+          <td>Single-series time series</td>
+          <td>Handles trend + seasonality natively</td>
+          <td>One model per SKU-outlet: 16,842 × 207 = impractical at scale</td>
+          <td>Top 20 highest-volume SKUs only, for benchmarking</td>
+        </tr>
+        <tr>
+          <td><strong>LightGBM (RECOMMENDED)</strong></td>
+          <td>Tabular ML — all SKUs simultaneously</td>
+          <td>Fast, handles categoricals natively, robust to missing values, captures interactions</td>
+          <td>Needs careful feature engineering; won't extrapolate trends</td>
+          <td><strong>Primary production model for POC</strong></td>
+        </tr>
+        <tr>
+          <td><strong>XGBoost</strong></td>
+          <td>Alternative to LightGBM</td>
+          <td>Slightly more stable on small datasets</td>
+          <td>Slower than LightGBM for large datasets</td>
+          <td>Ensemble partner with LightGBM</td>
+        </tr>
+        <tr>
+          <td><strong>N-HiTS / TFT</strong></td>
+          <td>Deep learning time-series</td>
+          <td>Better long-range seasonality; no manual lag engineering</td>
+          <td>Slower to train; needs more data; harder to debug</td>
+          <td>Phase 2 — after LightGBM baseline is stable</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>LightGBM Setup for Your Data</h3>
+  <div class="code-block">
+<span class="keyword">import</span> lightgbm <span class="keyword">as</span> lgb
+<span class="keyword">from</span> sklearn.model_selection <span class="keyword">import</span> TimeSeriesSplit
+
+<span class="comment"># Categorical columns — LightGBM handles these natively</span>
+cat_cols = [<span class="string">'Division'</span>, <span class="string">'Category'</span>, <span class="string">'Gender'</span>, <span class="string">'price_tier'</span>,
+            <span class="string">'Region'</span>, <span class="string">'State'</span>, <span class="string">'Property Type'</span>, <span class="string">'Shop Category'</span>]
+
+feature_cols = [
+    <span class="comment"># Lags</span>
+    <span class="string">'lag_1w_sales'</span>, <span class="string">'lag_4w_sales'</span>, <span class="string">'lag_52w_sales'</span>,
+    <span class="comment"># Rolling</span>
+    <span class="string">'roll_4w_mean'</span>, <span class="string">'roll_12w_mean'</span>, <span class="string">'roll_4w_std'</span>,
+    <span class="comment"># Time</span>
+    <span class="string">'week_of_year'</span>, <span class="string">'month'</span>, <span class="string">'is_payday_window'</span>,
+    <span class="string">'is_hari_raya_week'</span>, <span class="string">'is_back_to_school_jan'</span>, <span class="string">'is_back_to_school_jul'</span>,
+    <span class="string">'is_1111'</span>, <span class="string">'days_to_holiday'</span>,
+    <span class="comment"># Product</span>
+    <span class="string">'Division'</span>, <span class="string">'Category'</span>, <span class="string">'Gender'</span>, <span class="string">'unit_retail'</span>, <span class="string">'price_tier'</span>,
+    <span class="comment"># Store</span>
+    <span class="string">'Region'</span>, <span class="string">'State'</span>, <span class="string">'Property Type'</span>, <span class="string">'Shop Category'</span>, <span class="string">'area_sqft'</span>,
+    <span class="comment"># Stock</span>
+    <span class="string">'gti_4w_total'</span>, <span class="string">'stock_locked_total'</span>, <span class="string">'sellthrough_rate'</span>,
+    <span class="comment"># Interactions</span>
+    <span class="string">'holiday_x_football'</span>, <span class="string">'b2s_x_kids'</span>, <span class="string">'payday_x_premium'</span>
+]
+
+params = {
+    <span class="string">'objective'</span>: <span class="string">'tweedie'</span>,       <span class="comment"># Good for count/sparse retail data</span>
+    <span class="string">'tweedie_variance_power'</span>: 1.5,
+    <span class="string">'num_leaves'</span>: 64,
+    <span class="string">'learning_rate'</span>: 0.05,
+    <span class="string">'n_estimators'</span>: 1000,
+    <span class="string">'early_stopping_rounds'</span>: 50,
+    <span class="string">'min_child_samples'</span>: 20,
+    <span class="string">'feature_fraction'</span>: 0.8,
+    <span class="string">'bagging_fraction'</span>: 0.8,
+    <span class="string">'bagging_freq'</span>: 5,
+    <span class="string">'verbose'</span>: -1
+}
+  </div>
+  <div class="callout info">
+    <strong>Why Tweedie objective?</strong>
+    Your sales data has many zeros (SKU-outlet-weeks with no sales) and heavy right tails (Aug 2025 peak). Tweedie distribution is designed for this pattern — it handles the zero-inflated, positive-skewed nature of retail demand better than RMSE/MAE objectives.
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 8: EVALUATION STRATEGY -->
+<!-- ============================================================ -->
+<div class="section" id="evaluation">
+  <div class="section-header">
+    <div class="section-num">8</div>
+    <h2>Evaluation Strategy</h2>
+  </div>
+
+  <h3>8.1 Time-Based Train / Validation / Test Split</h3>
+  <div class="callout danger">
+    <strong>🚨 Never use random split for time-series data</strong>
+    Random splitting leaks future information into training. Always split by time: train on early period, validate on later period, test on most recent period.
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Split</th><th>Date range</th><th>Purpose</th><th>% of your data</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Training</strong></td><td>Jan 2024 – Aug 2025</td><td>Model learning — includes 2 Hari Raya cycles, 2 CNY, 2 B2S</td><td>~75%</td></tr>
+        <tr><td><strong>Validation</strong></td><td>Sep 2025 – Nov 2025</td><td>Hyperparameter tuning, early stopping</td><td>~15%</td></tr>
+        <tr><td><strong>Test (holdout)</strong></td><td>Dec 2025 – Jan 2026</td><td>Final unbiased evaluation — never seen during training</td><td>~10%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>8.2 Evaluation Metrics</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Formula</th><th>Good value (target)</th><th>When to use</th></tr></thead>
+      <tbody>
+        <tr><td><strong>MAPE</strong></td><td>Mean |actual - pred| / actual × 100</td><td>&lt;20% for weekly SKU-level</td><td>General accuracy; intuitive for business</td></tr>
+        <tr><td><strong>WAPE</strong></td><td>Sum |actual - pred| / Sum actual × 100</td><td>&lt;15% overall</td><td>Better than MAPE when many zeros exist — use this as primary metric</td></tr>
+        <tr><td><strong>RMSE</strong></td><td>√(Mean (actual - pred)²)</td><td>Context-dependent</td><td>Penalises large errors — use to catch peak-period misses</td></tr>
+        <tr><td><strong>Bias %</strong></td><td>(Sum pred - Sum actual) / Sum actual × 100</td><td>±5%</td><td>Detect systematic over- or under-forecasting</td></tr>
+        <tr><td><strong>Fill rate proxy</strong></td><td>% of weeks where pred ≥ actual (not stocking out)</td><td>&gt;85%</td><td>Business metric — translates forecast accuracy to service level</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>8.3 Backtesting Framework</h3>
+  <div class="code-block">
+<span class="comment"># Walk-forward backtesting — simulate real deployment</span>
+cutoff_dates = pd.date_range(<span class="string">'2025-06-01'</span>, <span class="string">'2025-12-01'</span>, freq=<span class="string">'MS'</span>)
+
+results = []
+<span class="keyword">for</span> cutoff <span class="keyword">in</span> cutoff_dates:
+    train = weekly_full[weekly_full[<span class="string">'week_start'</span>] < cutoff]
+    test  = weekly_full[(weekly_full[<span class="string">'week_start'</span>] >= cutoff) &
+                        (weekly_full[<span class="string">'week_start'</span>] < cutoff + pd.DateOffset(months=1))]
+
+    model.fit(train[feature_cols], train[<span class="string">'sales_qty'</span>])
+    pred = model.predict(test[feature_cols])
+
+    wape = (test[<span class="string">'sales_qty'</span>] - pred).abs().sum() / test[<span class="string">'sales_qty'</span>].sum()
+    results.append({<span class="string">'cutoff'</span>: cutoff, <span class="string">'wape'</span>: wape})
+
+<span class="comment"># Report WAPE variance across months — consistent model should have low variance</span>
+  </div>
+
+  <h3>8.4 Segment-Level Evaluation</h3>
+  <p>Always evaluate accuracy at segment level — a good overall MAPE can hide poor performance in critical segments:</p>
+  <ul>
+    <li>WAPE by <strong>Division</strong> (FTW vs APP vs EQT)</li>
+    <li>WAPE by <strong>Category</strong> (Football accuracy is most business-critical at 38.6%)</li>
+    <li>WAPE by <strong>Region</strong> (Central vs East Coast demand patterns differ significantly)</li>
+    <li>WAPE by <strong>Month</strong> (model must not fail during Hari Raya and Nov 11.11)</li>
+    <li>WAPE by <strong>Price Tier</strong> (premium SKUs have lower volume but higher value at risk)</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 9: DEPLOYMENT CONSIDERATIONS -->
+<!-- ============================================================ -->
+<div class="section" id="deployment">
+  <div class="section-header">
+    <div class="section-num">9</div>
+    <h2>Deployment Considerations</h2>
+  </div>
+
+  <h3>9.1 Data Pipeline for Production</h3>
+  <div class="flow">
+    <div class="flow-step">Daily GTO/GTI extract from ERP</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Cleaning &amp; dedup</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Feature computation (lags, rolling)</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Join holiday/external calendar</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Model inference</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">Forecast output to buyers</div>
+  </div>
+
+  <h3>9.2 Key Risks and Mitigations</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr><td>New SKU cold-start — no sales history for lag features</td><td>High</td><td>Use category-level rolling mean as fallback; flag SKUs &lt;4 weeks old with is_new_sku=1</td></tr>
+        <tr><td>Stockout-suppressed zeros in training data</td><td>High</td><td>Build stockout detection (GTI-based) and impute demand for flagged weeks before training</td></tr>
+        <tr><td>Hari Raya floating date — week_of_year encoding fails across years</td><td>High</td><td>Use days_to_hari_raya countdown feature, not week_of_year alone</td></tr>
+        <tr><td>Aug 2025 anomaly spike — model may over-fit this</td><td>Medium</td><td>Add is_anomaly_flag binary column; investigate and potentially cap at outlet-SKU 99th percentile</td></tr>
+        <tr><td>Outlet openings/closures — new outlets have no history</td><td>Medium</td><td>Use region + property_type + shop_category cluster mean as proxy for new outlets</td></tr>
+        <tr><td>GTO data encoding changes — latin1 encoding fragile</td><td>Medium</td><td>Standardise ETL to always output UTF-8 from source system; add encoding validation check</td></tr>
+        <tr><td>Only Adidas in SKU Master — other brands missing?</td><td>High</td><td>Verify if this is a POC data extract limitation. Full system should include Nike, Puma, etc. Brand is a critical feature.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <strong>⚠ Critical finding: SKU Master appears to contain only Adidas SKUs</strong>
+    The Brand column in POC_AI_SKUERP_MASTER.csv shows only "ADIDAS" as a unique value. If Al-Ikhsan carries Nike, Puma, Skechers, and other brands (as is typical), this POC dataset is a partial extract. The production ML pipeline will need complete SKU Master coverage to use Brand as a feature. Confirm with the data team before building brand-tier features.
+  </div>
+
+  <h3>9.3 Minimum Viable POC Deliverable</h3>
+  <div class="card-grid">
+    <div class="card green">
+      <h4>Phase 1 — POC (4–6 weeks)</h4>
+      <ul>
+        <li>LightGBM model on top 500 SKUs × 50 outlets</li>
+        <li>Weekly forecast horizon: 4 weeks ahead</li>
+        <li>Features: lags, rolling, category, region, holiday flags</li>
+        <li>Metric target: WAPE &lt;25% on holdout</li>
+        <li>Output: CSV with outlet × SKU × week forecasts</li>
+      </ul>
+    </div>
+    <div class="card blue">
+      <h4>Phase 2 — Production (3 months)</h4>
+      <ul>
+        <li>Full SKU × outlet coverage with all brands</li>
+        <li>External data integration (holidays, CPI, events)</li>
+        <li>Stockout correction in training data</li>
+        <li>Automated weekly retraining pipeline</li>
+        <li>Metric target: WAPE &lt;18% overall, &lt;22% for Football category</li>
+      </ul>
+    </div>
+    <div class="card amber">
+      <h4>Phase 3 — Advanced (6 months)</h4>
+      <ul>
+        <li>N-HiTS or TFT for long-range forecasting (13 weeks)</li>
+        <li>Stockout probability scoring per SKU</li>
+        <li>Automated replenishment order suggestion</li>
+        <li>Store-level allocation optimisation</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:40px;padding:20px;background:var(--gray-light);border-radius:8px;border:1px solid var(--border);font-size:12px;color:#6b7280;">
+    Document generated based on actual analysis of: POC_AI_GTI_ANALYSIS.csv (422,264 rows) · POC_AI_GTO_ANALYSIS.csv (222,507 rows) · POC_AI_OUTLET_MASTER.csv (424 outlets) · POC_AI_SKUERP_MASTER.csv (88,095 SKUs, latin1 encoding) · POC_AI_STOCK_LOCK.csv (172 outlets) &nbsp;|&nbsp; All data from Al-Ikhsan Sports Malaysia POC
+  </div>
+</div>
+
+</div><!-- end .page -->
+</body>
+</html>

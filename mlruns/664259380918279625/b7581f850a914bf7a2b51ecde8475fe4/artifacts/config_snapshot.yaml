@@ -1,0 +1,40 @@
+data:
+  outlet_master_path: ./dataset/POC_AI_OUTLET_MASTER.csv
+  sales_path: ./dataset/POC_AI_SALES_ANALYSIS.csv
+  skuerp_path: ./dataset/POC_AI_SKUERP_MASTER.csv
+feature_engineering:
+  include_time_features: true
+  lag_features:
+  - 1
+  - 2
+  - 4
+  rolling_windows:
+  - 4
+  - 8
+mlflow:
+  experiment_name: demand_forecasting
+  run_description: 'Baseline experiment with GradientBoosting (300 trees, lr=0.05,
+    depth=5). Weekly SKU-level demand forecasting using lag + rolling features. Purpose:
+    establish initial benchmark metrics.
+
+    '
+  tracking_uri: ./mlruns
+model:
+  params:
+    learning_rate: 0.05
+    max_depth: 5
+    min_samples_leaf: 10
+    n_estimators: 300
+    random_state: 42
+    subsample: 0.8
+  type: gradient_boosting
+preprocessing:
+  min_weeks: 20
+training:
+  baseline_run_name: baseline_naive
+  model_run_name: gradient_boosting
+  random_state: 42
+  run_baseline: true
+  summary_run_name: experiment_summary
+  target: Sales Qty
+  test_weeks: 8

@@ -1,0 +1,14 @@
+assessment_id: a-2789be3e4f3e45b2a70b4c297ac54eea
+assessment_name: expected_response
+create_time: '2026-03-06T03:47:33.371Z'
+expectation:
+  value: Use mlflow.<flavor>.log_model() (e.g., sklearn, pytorch) to save models.
+    Load later with mlflow.<flavor>.load_model('runs:/<run_id>/model').
+last_update_time: '2026-03-06T03:47:33.371Z'
+metadata:
+  demo: 'true'
+source:
+  source_id: demo_annotator
+  source_type: HUMAN
+trace_id: tr-448361649a2795f86fb18c9a70e6350e
+valid: true

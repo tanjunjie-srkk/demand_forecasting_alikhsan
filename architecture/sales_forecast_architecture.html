@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Forecasting & Inventory Replenishment Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7fff6b;
+    --accent4: #ffd166;
+    --text: #e2eaf5;
+    --text-dim: #6b8cad;
+    --red: #ff4757;
+    --purple: #9c6bff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+
+  .page-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-bottom: 32px;
+  }
+
+  /* CRITIQUE SECTION */
+  .critique-section {
+    background: linear-gradient(135deg, #1a0d0d, #1a1209);
+    border: 1px solid #4a2020;
+    border-left: 3px solid var(--red);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 36px;
+  }
+
+  .critique-section h2 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .critique-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .critique-item {
+    background: rgba(255,71,87,0.06);
+    border: 1px solid rgba(255,71,87,0.2);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+
+  .critique-item .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+
+  .critique-item p {
+    font-size: 12px;
+    color: #c0a090;
+    line-height: 1.6;
+  }
+
+  /* ARCHITECTURE DIAGRAM */
+  .arch-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 32px;
+    overflow-x: auto;
+  }
+
+  .arch-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 200px 30px 220px 30px 200px 30px 220px;
+    grid-template-rows: auto;
+    gap: 8px;
+    align-items: start;
+    min-width: 900px;
+  }
+
+  /* LAYER BLOCKS */
+  .layer {
+    border-radius: 8px;
+    padding: 14px;
+    position: relative;
+  }
+
+  .layer-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid;
+  }
+
+  /* DATA INGESTION */
+  .layer-data { background: rgba(0,212,255,0.05); border: 1px solid rgba(0,212,255,0.25); }
+  .layer-data .layer-title { color: var(--accent); border-color: rgba(0,212,255,0.2); }
+
+  /* FEATURE STORE */
+  .layer-feature { background: rgba(156,107,255,0.05); border: 1px solid rgba(156,107,255,0.25); }
+  .layer-feature .layer-title { color: var(--purple); border-color: rgba(156,107,255,0.2); }
+
+  /* ML ENGINE */
+  .layer-ml { background: rgba(255,107,53,0.05); border: 1px solid rgba(255,107,53,0.25); }
+  .layer-ml .layer-title { color: var(--accent2); border-color: rgba(255,107,53,0.2); }
+
+  /* AGENT LAYER */
+  .layer-agent { background: rgba(127,255,107,0.05); border: 1px solid rgba(127,255,107,0.25); }
+  .layer-agent .layer-title { color: var(--accent3); border-color: rgba(127,255,107,0.2); }
+
+  /* OUTPUT */
+  .layer-output { background: rgba(255,209,102,0.05); border: 1px solid rgba(255,209,102,0.25); }
+  .layer-output .layer-title { color: var(--accent4); border-color: rgba(255,209,102,0.2); }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
+    color: var(--text);
+    margin: 3px 0;
+    width: 100%;
+  }
+
+  .chip .dot {
+    width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  .chip-accent .dot { background: var(--accent); }
+  .chip-purple .dot { background: var(--purple); }
+  .chip-orange .dot { background: var(--accent2); }
+  .chip-green .dot { background: var(--accent3); }
+  .chip-yellow .dot { background: var(--accent4); }
+  .chip-red .dot { background: var(--red); }
+
+  /* ARROW connector */
+  .arrow-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 40px;
+  }
+
+  .arrow-right {
+    font-size: 18px;
+    color: var(--text-dim);
+  }
+
+  /* FULL WIDTH AGENT ROW */
+  .full-row {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+
+  .agent-row-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .agent-card {
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .agent-card-period { background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.3); }
+  .agent-card-validate { background: rgba(255,107,53,0.07); border: 1px solid rgba(255,107,53,0.3); }
+  .agent-card-explain { background: rgba(127,255,107,0.07); border: 1px solid rgba(127,255,107,0.3); }
+  .agent-card-recommend { background: rgba(255,209,102,0.07); border: 1px solid rgba(255,209,102,0.3); }
+
+  .agent-card-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .agent-card-period .agent-card-title { color: var(--accent); }
+  .agent-card-validate .agent-card-title { color: var(--accent2); }
+  .agent-card-explain .agent-card-title { color: var(--accent3); }
+  .agent-card-recommend .agent-card-title { color: var(--accent4); }
+
+  .agent-card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .agent-card ul li {
+    font-size: 11px;
+    color: #a0b4c8;
+    padding: 2px 0;
+    padding-left: 12px;
+    position: relative;
+  }
+
+  .agent-card ul li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--text-dim);
+  }
+
+  /* DIVIDER */
+  .flow-divider {
+    grid-column: 1 / -1;
+    border: none;
+    border-top: 1px dashed rgba(255,255,255,0.06);
+    margin: 12px 0 4px;
+  }
+
+  /* VERTICAL LABEL */
+  .flow-label {
+    grid-column: 1 / -1;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  /* FEEDBACK LOOP */
+  .feedback-row {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    padding: 8px 12px;
+    background: rgba(156,107,255,0.05);
+    border: 1px dashed rgba(156,107,255,0.25);
+    border-radius: 6px;
+  }
+
+  .feedback-row span {
+    font-size: 11px;
+    color: var(--purple);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .feedback-row p {
+    font-size: 11px;
+    color: #8899aa;
+  }
+
+  /* REQUIREMENTS SECTION */
+  .req-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .req-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+  }
+
+  .req-card h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .req-card.c1 h3 { color: var(--accent); }
+  .req-card.c2 h3 { color: var(--accent2); }
+  .req-card.c3 h3 { color: var(--accent3); }
+  .req-card.c4 h3 { color: var(--accent4); }
+  .req-card.c5 h3 { color: var(--purple); }
+  .req-card.c6 h3 { color: var(--red); }
+
+  .req-card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .req-card ul li {
+    font-size: 12px;
+    color: #8899aa;
+    padding: 4px 0 4px 14px;
+    position: relative;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .req-card ul li:last-child { border-bottom: none; }
+
+  .req-card ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    font-size: 10px;
+    top: 5px;
+  }
+
+  .req-card.c1 ul li::before { color: var(--accent); }
+  .req-card.c2 ul li::before { color: var(--accent2); }
+  .req-card.c3 ul li::before { color: var(--accent3); }
+  .req-card.c4 ul li::before { color: var(--accent4); }
+  .req-card.c5 ul li::before { color: var(--purple); }
+  .req-card.c6 ul li::before { color: var(--red); }
+
+  /* SECTION HEADER */
+  .section-header {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 3px;
+  }
+
+  /* BOTTOM NOTE */
+  .bottom-note {
+    margin-top: 32px;
+    padding: 16px 20px;
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  .bottom-note strong {
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  /* MAIN FLOW DIAGRAM (horizontal pipeline) */
+  .pipeline {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    min-width: 960px;
+    margin-bottom: 24px;
+  }
+
+  .pipe-block {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pipe-arrow {
+    flex-shrink: 0;
+    width: 36px;
+    display: flex;
+    align-items: flex-start;
+    padding-top: 36px;
+    justify-content: center;
+    color: var(--text-dim);
+    font-size: 16px;
+  }
+
+  .pipe-header {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border-radius: 4px 4px 0 0;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .ph-data { background: rgba(0,212,255,0.2); color: var(--accent); }
+  .ph-feature { background: rgba(156,107,255,0.2); color: var(--purple); }
+  .ph-ml { background: rgba(255,107,53,0.2); color: var(--accent2); }
+  .ph-agent { background: rgba(127,255,107,0.2); color: var(--accent3); }
+  .ph-output { background: rgba(255,209,102,0.2); color: var(--accent4); }
+
+  .pipe-body {
+    border-radius: 0 0 8px 8px;
+    padding: 12px;
+    min-height: 200px;
+  }
+
+  .pb-data { background: rgba(0,212,255,0.04); border: 1px solid rgba(0,212,255,0.2); border-top: none; }
+  .pb-feature { background: rgba(156,107,255,0.04); border: 1px solid rgba(156,107,255,0.2); border-top: none; }
+  .pb-ml { background: rgba(255,107,53,0.04); border: 1px solid rgba(255,107,53,0.2); border-top: none; }
+  .pb-agent { background: rgba(127,255,107,0.04); border: 1px solid rgba(127,255,107,0.2); border-top: none; }
+  .pb-output { background: rgba(255,209,102,0.04); border: 1px solid rgba(255,209,102,0.2); border-top: none; }
+
+  .pipe-item {
+    font-size: 11px;
+    color: var(--text);
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    line-height: 1.4;
+  }
+
+  .pipe-item:last-child { border-bottom: none; }
+
+  .pi-icon {
+    font-size: 10px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .pi-data { color: var(--accent); }
+  .pi-feature { color: var(--purple); }
+  .pi-ml { color: var(--accent2); }
+  .pi-agent { color: var(--accent3); }
+  .pi-output { color: var(--accent4); }
+
+  .sub-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    margin-top: 10px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .new-badge {
+    display: inline-block;
+    background: rgba(0,212,255,0.15);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-size: 9px;
+    font-family: 'IBM Plex Mono', monospace;
+    padding: 1px 5px;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-left: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .poc-badge {
+    display: inline-block;
+    background: rgba(255,209,102,0.15);
+    border: 1px solid rgba(255,209,102,0.4);
+    color: var(--accent4);
+    font-size: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    padding: 1px 5px;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-left: 5px;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+
+  .poc-item {
+    border-left: 2px solid rgba(255,209,102,0.3);
+    padding-left: 6px;
+    margin-left: -6px;
+  }
+
+  .dim-item {
+    opacity: 0.38;
+  }
+
+  /* PHASE ROADMAP */
+  .roadmap {
+    margin-top: 32px;
+  }
+
+  .phase-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+
+  .phase-card {
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+
+  .phase-card.poc { background: rgba(255,209,102,0.06); border: 1px solid rgba(255,209,102,0.3); border-top: 3px solid var(--accent4); }
+  .phase-card.p1  { background: rgba(0,212,255,0.05);   border: 1px solid rgba(0,212,255,0.2);   border-top: 3px solid var(--accent); }
+  .phase-card.p2  { background: rgba(156,107,255,0.05); border: 1px solid rgba(156,107,255,0.2); border-top: 3px solid var(--purple); }
+  .phase-card.p3  { background: rgba(127,255,107,0.05); border: 1px solid rgba(127,255,107,0.2); border-top: 3px solid var(--accent3); }
+
+  .phase-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .phase-card.poc .phase-tag { color: var(--accent4); }
+  .phase-card.p1  .phase-tag { color: var(--accent); }
+  .phase-card.p2  .phase-tag { color: var(--purple); }
+  .phase-card.p3  .phase-tag { color: var(--accent3); }
+
+  .phase-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .phase-goal {
+    font-size: 11px;
+    color: #8eaac0;
+    margin-bottom: 10px;
+    line-height: 1.6;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .phase-items {
+    list-style: none;
+    padding: 0;
+  }
+
+  .phase-items li {
+    font-size: 11px;
+    color: #7a9ab5;
+    padding: 3px 0 3px 12px;
+    position: relative;
+  }
+
+  .phase-items li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--text-dim);
+  }
+
+  .phase-card.poc .phase-items li::before { color: var(--accent4); }
+  .phase-card.p1  .phase-items li::before { color: var(--accent); }
+  .phase-card.p2  .phase-items li::before { color: var(--purple); }
+  .phase-card.p3  .phase-items li::before { color: var(--accent3); }
+
+  .phase-note {
+    margin-top: 8px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text-dim);
+  }
+
+  .phase-card.poc .phase-note { background: rgba(255,209,102,0.07); color: #c9a840; }
+</style>
+</head>
+<body>
+
+<div class="page-title">System Architecture · Multi-Outlet Retail</div>
+<h1>Sales Forecasting & Inventory Replenishment</h1>
+<p class="subtitle">Modular system architecture — XGBoost + Temporal Fusion Transformer</p>
+
+<!-- ======= LEGEND ======= -->
+<div class="section-header">Redesigned Architecture</div>
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Data Ingestion Layer</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Feature Store & Context</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--accent2)"></div>ML Ensemble Engine</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--accent3)"></div>AI Agent Layer</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--accent4)"></div>Forecast Output & Actions</div>
+  <div class="legend-item" style="margin-left:16px; padding-left:16px; border-left:1px solid var(--border)">
+    <span style="display:inline-block;background:rgba(255,209,102,0.15);border:1px solid rgba(255,209,102,0.4);color:var(--accent4);font-size:9px;font-family:'IBM Plex Mono',monospace;padding:1px 6px;border-radius:3px;letter-spacing:0.06em;">POC</span>
+    <span style="margin-left:6px;">In scope for POC</span>
+  </div>
+  <div class="legend-item">
+    <span style="font-size:11px;opacity:0.38;color:var(--text-dim);">◆ dimmed</span>
+    <span style="margin-left:6px;">Deferred to full project</span>
+  </div>
+</div>
+
+<!-- ======= MAIN PIPELINE ======= -->
+<div class="arch-wrapper">
+  <div class="arch-title">▶ Main Processing Pipeline</div>
+  <div style="overflow-x:auto">
+  <div class="pipeline">
+
+    <!-- BLOCK 1: DATA INGESTION -->
+    <div class="pipe-block">
+      <div class="pipe-header ph-data">1 · Data Ingestion</div>
+      <div class="pipe-body pb-data">
+        <div class="sub-label">External</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-data">◆</span>Demographics <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-data">◆</span>Search trend signals <span class="poc-badge">POC</span></div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-data">◆</span>Footfall data</div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-data">◆</span>Website traffic data</div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-data">◆</span>Sentiment & social</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-data">◆</span>Holidays / events <span class="poc-badge">POC</span></div>
+        <div class="sub-label">Internal</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-data">◆</span>Historical sales (POS) <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-data">◆</span>Promotions <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-data">◆</span>Outlet metadata <span class="poc-badge">POC</span></div>
+        <div class="sub-label">Inventory State</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-data">◆</span>On-hand stock (per outlet) <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-data">◆</span>Incoming / in-transit stock <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-data">◆</span>Store lock (max capacity) <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-data">◆</span>Safety stock level <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-data">◆</span>Avg sales velocity <span class="poc-badge">POC</span></div>
+      </div>
+    </div>
+
+    <div class="pipe-arrow">→</div>
+
+    <!-- BLOCK 2: FEATURE STORE -->
+    <div class="pipe-block">
+      <div class="pipe-header ph-feature">2 · Feature Store & Context Memory</div>
+      <div class="pipe-body pb-feature">
+        <div class="sub-label">Computed Features</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-feature">◆</span>Sales velocity (rolling 7/14/30d) <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-feature">◆</span>Stock coverage days <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-feature">◆</span>Days-until-stockout signal <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-feature">◆</span>Headroom to store lock <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-feature">◆</span>Average discount rate <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-feature">◆</span>Stock availability % <span class="poc-badge">POC</span></div>
+        <div class="sub-label">Behaviour Embeddings</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-feature">◆</span>Product-level profile <span class="poc-badge">POC</span></div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-feature">◆</span>Brand-level profile</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-feature">◆</span>Outlet-level profile <span class="poc-badge">POC</span></div>
+        <div class="sub-label">Period Context</div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-feature">◆</span>Detected regime label</div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-feature">◆</span>Seasonality phase index</div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-feature">◆</span>Trend direction signal</div>
+        <div class="sub-label">Versioned & Reusable</div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-feature">◆</span>Feature snapshots for audit</div>
+      </div>
+    </div>
+
+    <div class="pipe-arrow">→</div>
+
+    <!-- BLOCK 3: ML ENGINE -->
+    <div class="pipe-block">
+      <div class="pipe-header ph-ml">3 · ML Ensemble Engine</div>
+      <div class="pipe-body pb-ml">
+        <div class="sub-label">Model A — XGBoost</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-ml">◆</span>Tabular feature specialist <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-ml">◆</span>Short-term (weekly) forecast <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-ml">◆</span>SHAP values → explainability <span class="poc-badge">POC</span></div>
+        <div class="sub-label">Model B — TFT</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-ml">◆</span>Long-horizon sequential patterns <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-ml">◆</span>Attention weights → variable importance <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-ml">◆</span>Known future covariates aware <span class="poc-badge">POC</span></div>
+        <div class="sub-label">Ensemble Layer</div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-ml">◆</span>Dynamic weight blending</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-ml">◆</span>Prediction intervals (P10/P50/P90) <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-ml">◆</span>Raw forecast output <span class="poc-badge">POC</span></div>
+        <div class="sub-label">Inventory Adjustment</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-ml">◆</span>Cap at store lock headroom <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-ml">◆</span>Floor at safety stock trigger <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-ml">◆</span>Lead time (order-to-arrival) <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-ml">◆</span>Net order quantity computed <span class="poc-badge">POC</span></div>
+      </div>
+    </div>
+
+    <div class="pipe-arrow">→</div>
+
+    <!-- BLOCK 4: AGENT LAYER -->
+    <div class="pipe-block">
+      <div class="pipe-header ph-agent">4 · AI Agent Layer</div>
+      <div class="pipe-body pb-agent">
+        <div class="sub-label">Agent A — Period Detector</div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-agent">◆</span>CUSUM / Bayesian changepoint</div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-agent">◆</span>Dynamic window selection</div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-agent">◆</span>Outputs: regime start/end + label</div>
+        <div class="sub-label">Agent B — Validator</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-agent">◆</span>Sanity checks vs. business rules <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-agent">◆</span>Flags anomalies / outliers <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-agent">◆</span>Approve / escalate / reject <span class="poc-badge">POC</span></div>
+        <div class="sub-label">Agent C — Explainer</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-agent">◆</span>SHAP + attention → narrative <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-agent">◆</span>Top-3 driving factors per SKU <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-agent">◆</span>Human-readable reasoning <span class="poc-badge">POC</span></div>
+        <div class="sub-label">Agent D — Recommender</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-agent">◆</span>Order qty + timing suggestion <span class="poc-badge">POC</span></div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-agent">◆</span>Risk-ranked action list</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-agent">◆</span>Constraint-aware (MOQ, lead time) <span class="poc-badge">POC</span></div>
+      </div>
+    </div>
+
+    <div class="pipe-arrow">→</div>
+
+    <!-- BLOCK 5: OUTPUT -->
+    <div class="pipe-block">
+      <div class="pipe-header ph-output">5 · Output & Actions</div>
+      <div class="pipe-body pb-output">
+        <div class="sub-label">Forecast Package</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-output">◆</span>Point forecast + P10/P90 band <span class="poc-badge">POC</span></div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-output">◆</span>Adjusted forecast (inventory-aware) <span class="poc-badge">POC</span></div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-output">◆</span>Confidence score per SKU/outlet</div>
+        <div class="sub-label">Explanation Report</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-output">◆</span>Major influencing factor(s) <span class="poc-badge">POC</span></div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-output">◆</span>Detected period + reasoning</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-output">◆</span>SHAP / attention attribution <span class="poc-badge">POC</span></div>
+        <div class="sub-label">Replenishment Actions</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-output">◆</span>PO recommendation per outlet <span class="poc-badge">POC</span></div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-output">◆</span>Urgency tier (critical / normal)</div>
+        <div class="pipe-item poc-item"><span class="pi-icon pi-output">◆</span>Dashboard export <span class="poc-badge">POC</span></div>
+        <div class="sub-label">Feedback Loop</div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-output">◆</span>Actuals → Feature Store update</div>
+        <div class="pipe-item dim-item"><span class="pi-icon pi-output">◆</span>Error signal → model retrain</div>
+      </div>
+    </div>
+
+  </div>
+  </div>
+
+  <!-- FEEDBACK LOOP ROW -->
+  <div style="overflow-x:auto; min-width:960px; margin-top:12px;">
+  <div style="display:flex; align-items:center; gap:10px; padding:10px 14px; background:rgba(156,107,255,0.05); border:1px dashed rgba(156,107,255,0.25); border-radius:6px;">
+    <span style="font-size:18px; color:var(--purple)">↻</span>
+    <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--purple); letter-spacing:0.12em;">FEEDBACK LOOP</span>
+    <span style="font-size:11px; color:#8899aa;">Actual sales & inventory actuals flow back into Feature Store → triggers model retraining when drift detected → closes the loop for continuous improvement</span>
+  </div>
+  </div>
+</div>
+
+<!-- ======= REQUIREMENTS MAPPING ======= -->
+<div class="section-header">Requirements Coverage Map</div>
+<div class="req-section">
+
+  <div class="req-card c1">
+    <h3>Inventory State in Forecast</h3>
+    <ul>
+      <li>On-hand + incoming stock ingested at Block 1</li>
+      <li>Store lock headroom computed at Block 2</li>
+      <li>Safety stock floor enforced at Block 3 (post-model)</li>
+      <li>Net order qty = forecast − (on-hand + incoming) + safety buffer</li>
+    </ul>
+  </div>
+
+  <div class="req-card c2">
+    <h3>External + Historical Context</h3>
+    <ul>
+      <li>External: demographics, search, sentiment, events</li>
+      <li>Historical: behaviour embeddings (product/brand/outlet)</li>
+      <li>Both versioned in Feature Store to avoid skew</li>
+      <li>TFT uses known future covariates (promotions, holidays)</li>
+    </ul>
+  </div>
+
+  <div class="req-card c3">
+    <h3>Explainability</h3>
+    <ul>
+      <li>XGBoost → SHAP values per feature per prediction</li>
+      <li>TFT → attention weights (variable + temporal)</li>
+      <li>Agent C combines both into a human-readable narrative</li>
+      <li>Top-3 driving factors surfaced per SKU per outlet</li>
+    </ul>
+  </div>
+
+  <div class="req-card c4">
+    <h3>Dynamic Period Detection</h3>
+    <ul>
+      <li>Agent A runs CUSUM or Bayesian Online Changepoint Detection</li>
+      <li>Window boundaries auto-detected from trend/seasonality shifts</li>
+      <li>Regime label injected back into Feature Store as context</li>
+      <li>Period fed to Explainer to anchor major influencing factor</li>
+    </ul>
+  </div>
+
+  <div class="req-card c5">
+    <h3>Modular Design Principles</h3>
+    <ul>
+      <li>Each block communicates via defined interfaces / APIs</li>
+      <li>Feature Store decouples data from model layer</li>
+      <li>Swap XGBoost or TFT without touching Agent Layer</li>
+      <li>Each Agent is independently deployable and testable</li>
+    </ul>
+  </div>
+
+  <div class="req-card c6">
+    <h3>Key Implementation Risks</h3>
+    <ul>
+      <li>Feature leakage: enforce strict train/serve cutoff in Feature Store</li>
+      <li>Ensemble weight drift: monitor per-model MAE weekly</li>
+      <li>Agent hallucination: Validator agent must gate all outputs</li>
+      <li>Cold start: use brand/category level priors for new SKUs</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ROADMAP -->
+<div class="roadmap">
+<div class="section-header">Implementation Roadmap</div>
+<div class="phase-grid">
+
+  <div class="phase-card poc">
+    <div class="phase-tag">POC · 6–8 Weeks</div>
+    <div class="phase-title">Proof of Concept</div>
+    <div class="phase-goal">Validate the end-to-end forecasting loop — both short-term and long-term — with inventory constraints, explainability, and a basic validation workflow on a single brand at weekly, category × outlet granularity.</div>
+    <ul class="phase-items">
+      <li>Data: POS history, promotions, holidays, demographics, search trends, inventory state, outlet metadata</li>
+      <li>Feature Store: core computed features + product-level & outlet-level profiles + avg discount + stock availability %</li>
+      <li>XGBoost (short-term weekly) + TFT (long-term) run independently — no ensemble blending yet</li>
+      <li>Inventory adjustment: store lock cap + safety stock floor + lead time offset → net order qty</li>
+      <li>Agent B — Validator: sanity checks, anomaly flags, approve / escalate / reject</li>
+      <li>Agent C — Explainer: SHAP + attention → top-3 factors + human-readable reasoning per SKU</li>
+      <li>Agent D — Recommender: order qty + timing + MOQ / lead time constraints</li>
+      <li>Output: point forecast + P10/P90 band, adjusted forecast, PO recommendation, dashboard export</li>
+    </ul>
+    <div class="phase-note">⬡ Target: 1 brand · weekly granularity · category × outlet level. Goal is to prove forecast quality and explainability, not scale.</div>
+  </div>
+
+  <div class="phase-card p1">
+    <div class="phase-tag">Phase 1 · Full Project Kick-off</div>
+    <div class="phase-title">Scale & Enrich</div>
+    <div class="phase-goal">Harden the POC into a production-grade pipeline, expand to full outlet and SKU coverage across all brands, and enrich the Feature Store with brand-level profiles and additional data sources.</div>
+    <ul class="phase-items">
+      <li>Expand data ingestion: footfall, website traffic, sentiment & social</li>
+      <li>Feature Store: add brand-level behaviour embeddings</li>
+      <li>Pipeline orchestration and automated feature refresh</li>
+      <li>Confidence scoring per SKU per outlet</li>
+      <li>Urgency tier classification in Recommender Agent</li>
+      <li>Risk-ranked replenishment action list across outlets</li>
+      <li>Feature snapshots for audit trail</li>
+    </ul>
+  </div>
+
+  <div class="phase-card p2">
+    <div class="phase-tag">Phase 2 · Model Enhancement</div>
+    <div class="phase-title">TFT + Dynamic Period Detection</div>
+    <div class="phase-goal">Introduce Temporal Fusion Transformer for long-horizon accuracy and activate the Period Detector agent to dynamically anchor explanations to detected trend/seasonality regimes.</div>
+    <ul class="phase-items">
+      <li>TFT model: training pipeline + known-future covariate support</li>
+      <li>Dynamic ensemble weighting (XGBoost vs TFT per horizon)</li>
+      <li>Agent A — Period Detector: CUSUM / Bayesian changepoint detection</li>
+      <li>Regime labels injected into Feature Store as context features</li>
+      <li>Explainer Agent upgraded: period-anchored narrative reasoning</li>
+      <li>Attention weight integration alongside SHAP for multi-model explain</li>
+    </ul>
+  </div>
+
+  <div class="phase-card p3">
+    <div class="phase-tag">Phase 3 · Continuous Learning</div>
+    <div class="phase-title">Feedback Loop & Automation</div>
+    <div class="phase-goal">Close the loop — actuals feed back into the system to drive automated retraining, drift detection, and escalation workflows. System becomes self-improving over time.</div>
+    <ul class="phase-items">
+      <li>Actuals ingestion pipeline back into Feature Store</li>
+      <li>Model drift detection: MAE / MAPE monitoring per SKU cohort</li>
+      <li>Automated retraining triggers on drift threshold breach</li>
+      <li>Cold start strategy: category / brand priors for new SKUs</li>
+      <li>Full audit trail: feature snapshots tied to each forecast version</li>
+      <li>Structured API layer for downstream system integration</li>
+    </ul>
+  </div>
+
+</div>
+</div>
+
+</body>
+</html>

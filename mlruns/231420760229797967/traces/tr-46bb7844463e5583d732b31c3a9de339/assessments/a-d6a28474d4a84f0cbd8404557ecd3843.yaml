@@ -1,0 +1,14 @@
+assessment_id: a-d6a28474d4a84f0cbd8404557ecd3843
+assessment_name: expected_response
+create_time: '2026-03-06T03:47:33.387Z'
+expectation:
+  value: Register with mlflow.register_model(), then serve with `mlflow models serve
+    -m models:/name/version`. Test with curl POST to /invocations.
+last_update_time: '2026-03-06T03:47:33.387Z'
+metadata:
+  demo: 'true'
+source:
+  source_id: demo_annotator
+  source_type: HUMAN
+trace_id: tr-46bb7844463e5583d732b31c3a9de339
+valid: true

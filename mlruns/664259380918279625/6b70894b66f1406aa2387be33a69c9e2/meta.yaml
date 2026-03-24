@@ -1,0 +1,14 @@
+artifact_uri: file:c:/Users/TanJunJie/OneDrive - SRKK Group/Project/alikhsan/mlruns/664259380918279625/6b70894b66f1406aa2387be33a69c9e2/artifacts
+end_time: 1773586962793
+entry_point_name: ''
+experiment_id: '664259380918279625'
+lifecycle_stage: active
+run_id: 6b70894b66f1406aa2387be33a69c9e2
+run_name: baseline_naive
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1773586962678
+status: 3
+tags: []
+user_id: TanJunJie

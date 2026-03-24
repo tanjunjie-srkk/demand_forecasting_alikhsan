@@ -1,0 +1,23 @@
+artifact_path: file:c:/Users/TanJunJie/OneDrive - SRKK Group/Project/alikhsan/mlruns/664259380918279625/models/m-ddd35b5b16b4406b8cd9e40d19be4f64/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.14.2
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.8.0
+    skops_trusted_types: null
+mlflow_version: 3.10.1
+model_id: m-ddd35b5b16b4406b8cd9e40d19be4f64
+model_size_bytes: 648141
+model_uuid: m-ddd35b5b16b4406b8cd9e40d19be4f64
+prompts: null
+run_id: 5bc35ef08e804e2092bca18089be90d6
+utc_time_created: '2026-03-15 15:04:25.808954'

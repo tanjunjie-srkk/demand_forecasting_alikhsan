@@ -1,0 +1,14 @@
+assessment_id: a-7f48f3dc9085406cbecb8c4972e87cbc
+assessment_name: expected_response
+create_time: '2026-03-06T03:47:33.284Z'
+expectation:
+  value: San Francisco is 62F and partly cloudy with 15% rain chance. No umbrella
+    needed, but consider a light jacket for evening fog.
+last_update_time: '2026-03-06T03:47:33.284Z'
+metadata:
+  demo: 'true'
+source:
+  source_id: demo_annotator
+  source_type: HUMAN
+trace_id: tr-6ddbb4ba84723f48704b4f5f7cb11645
+valid: true

@@ -1,0 +1,14 @@
+assessment_id: a-f54686ee76ba46ba9edaf7dd1faba25e
+assessment_name: expected_response
+create_time: '2026-03-06T03:47:33.267Z'
+expectation:
+  value: I apologize for the duplicate charge. Refund of $29.99 initiated, arriving
+    in 2-3 business days, plus $10 credit for the inconvenience.
+last_update_time: '2026-03-06T03:47:33.267Z'
+metadata:
+  demo: 'true'
+source:
+  source_id: demo_annotator
+  source_type: HUMAN
+trace_id: tr-10204762a9933574e0326b6f00a31a55
+valid: true

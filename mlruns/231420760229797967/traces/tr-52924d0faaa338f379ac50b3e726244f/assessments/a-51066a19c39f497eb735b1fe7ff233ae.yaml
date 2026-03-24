@@ -1,0 +1,14 @@
+assessment_id: a-51066a19c39f497eb735b1fe7ff233ae
+assessment_name: expected_response
+create_time: '2026-03-06T03:47:33.301Z'
+expectation:
+  value: 'Critical: No negative number handling. Major: Recursive approach risks stack
+    overflow for large n. Minor: Add type hints and docstring.'
+last_update_time: '2026-03-06T03:47:33.301Z'
+metadata:
+  demo: 'true'
+source:
+  source_id: demo_annotator
+  source_type: HUMAN
+trace_id: tr-52924d0faaa338f379ac50b3e726244f
+valid: true

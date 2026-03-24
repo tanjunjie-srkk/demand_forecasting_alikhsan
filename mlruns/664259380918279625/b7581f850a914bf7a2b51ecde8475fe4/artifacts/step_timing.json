@@ -1,0 +1,30 @@
+[
+  {
+    "step": "data_loading",
+    "duration_sec": 1.16
+  },
+  {
+    "step": "weekly_timeseries",
+    "duration_sec": 6.013
+  },
+  {
+    "step": "filter_skus",
+    "duration_sec": 0.167
+  },
+  {
+    "step": "feature_engineering",
+    "duration_sec": 5.269
+  },
+  {
+    "step": "train_test_split",
+    "duration_sec": 0.058
+  },
+  {
+    "step": "baseline_training",
+    "duration_sec": 0.893
+  },
+  {
+    "step": "model_training",
+    "duration_sec": 130.479
+  }
+]

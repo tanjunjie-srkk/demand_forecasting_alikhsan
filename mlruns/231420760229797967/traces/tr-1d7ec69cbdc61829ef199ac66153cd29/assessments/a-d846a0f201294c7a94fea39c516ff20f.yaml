@@ -1,0 +1,14 @@
+assessment_id: a-d846a0f201294c7a94fea39c516ff20f
+assessment_name: expected_response
+create_time: '2026-03-06T03:47:33.250Z'
+expectation:
+  value: 'Critical: API key exposure, missing error handling. Major: Use Promise.all()
+    for parallel requests. Minor: Inconsistent error formatting.'
+last_update_time: '2026-03-06T03:47:33.250Z'
+metadata:
+  demo: 'true'
+source:
+  source_id: demo_annotator
+  source_type: HUMAN
+trace_id: tr-1d7ec69cbdc61829ef199ac66153cd29
+valid: true

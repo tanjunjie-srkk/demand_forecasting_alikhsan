@@ -1,0 +1,10 @@
+artifact_location: file:c:/Users/TanJunJie/OneDrive - SRKK Group/Project/alikhsan/mlruns/664259380918279625/models/m-7a5f92996b03453e8f8ffbe22ab6df86/artifacts
+creation_timestamp: 1773586765445
+experiment_id: '664259380918279625'
+last_updated_timestamp: 1773586775712
+model_id: m-7a5f92996b03453e8f8ffbe22ab6df86
+model_type: null
+name: model
+source_run_id: 6d1a82ac577946969b6017d8036fe41d
+status: 2
+status_message: null

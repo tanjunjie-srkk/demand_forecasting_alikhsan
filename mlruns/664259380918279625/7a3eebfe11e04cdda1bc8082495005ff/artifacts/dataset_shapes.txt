@@ -1,0 +1,2 @@
+weekly_sku_ts_shape=(406362, 15)
+weekly_sku_outlet_ts_shape=(1163723, 25)

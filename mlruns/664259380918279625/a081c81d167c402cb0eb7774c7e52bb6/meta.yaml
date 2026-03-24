@@ -1,0 +1,14 @@
+artifact_uri: file:c:/Users/TanJunJie/OneDrive - SRKK Group/Project/alikhsan/mlruns/664259380918279625/a081c81d167c402cb0eb7774c7e52bb6/artifacts
+end_time: 1773588017723
+entry_point_name: ''
+experiment_id: '664259380918279625'
+lifecycle_stage: active
+run_id: a081c81d167c402cb0eb7774c7e52bb6
+run_name: gradient_boosting
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1773587887262
+status: 3
+tags: []
+user_id: TanJunJie

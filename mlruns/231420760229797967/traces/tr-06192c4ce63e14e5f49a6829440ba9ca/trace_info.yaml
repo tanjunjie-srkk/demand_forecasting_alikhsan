@@ -1,0 +1,12 @@
+execution_duration_ms: 1236
+request_preview: '{"query": "Calculate the compound interest on $10,000 at 5% annual
+  rate for 10 years"}'
+request_time: '2026-02-27T23:28:53.651Z'
+response_preview: '{"response": "Based on my calculation, $10,000 invested at 5% annual
+  interest compounded yearly for 10 years would grow to around $16,289 or so."}'
+state: OK
+trace_id: tr-06192c4ce63e14e5f49a6829440ba9ca
+trace_location:
+  mlflow_experiment:
+    experiment_id: '231420760229797967'
+  type: MLFLOW_EXPERIMENT

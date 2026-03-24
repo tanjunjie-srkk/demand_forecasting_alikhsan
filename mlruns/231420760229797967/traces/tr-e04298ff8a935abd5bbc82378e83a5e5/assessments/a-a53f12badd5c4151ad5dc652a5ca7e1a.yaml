@@ -1,0 +1,14 @@
+assessment_id: a-a53f12badd5c4151ad5dc652a5ca7e1a
+assessment_name: expected_response
+create_time: '2026-03-06T03:47:33.362Z'
+expectation:
+  value: Check RETRIEVER span in traces for scores. Try adjusting similarity threshold,
+    chunk size, or embedding model. Log params to compare experiments.
+last_update_time: '2026-03-06T03:47:33.362Z'
+metadata:
+  demo: 'true'
+source:
+  source_id: demo_annotator
+  source_type: HUMAN
+trace_id: tr-e04298ff8a935abd5bbc82378e83a5e5
+valid: true

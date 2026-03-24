@@ -1,0 +1,9 @@
+lag_1              0.641357
+rolling_mean_4w    0.114587
+week_of_year       0.112919
+rolling_mean_8w    0.040346
+rolling_std_4w     0.030320
+year               0.020076
+lag_2              0.017632
+lag_4              0.013804
+month              0.008960

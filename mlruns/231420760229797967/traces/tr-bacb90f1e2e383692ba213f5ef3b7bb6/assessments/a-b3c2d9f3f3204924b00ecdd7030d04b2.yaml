@@ -1,0 +1,15 @@
+assessment_id: a-b3c2d9f3f3204924b00ecdd7030d04b2
+assessment_name: expected_response
+create_time: '2026-03-06T03:47:33.340Z'
+expectation:
+  value: MLflow Tracing provides observability for LLM applications, capturing prompts,
+    model calls, and tool invocations as hierarchical spans with inputs, outputs,
+    and latency information.
+last_update_time: '2026-03-06T03:47:33.340Z'
+metadata:
+  demo: 'true'
+source:
+  source_id: demo_annotator
+  source_type: HUMAN
+trace_id: tr-bacb90f1e2e383692ba213f5ef3b7bb6
+valid: true
