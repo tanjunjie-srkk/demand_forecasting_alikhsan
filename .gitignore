@@ -1,0 +1,34 @@
+# ── Python ────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# ── Virtual environment ──────────────────────────────────────
+.venv/
+
+# ── MLflow artifacts ─────────────────────────────────────────
+mlruns/
+
+# ── Logs (auto-generated, reproducible) ──────────────────────
+logs/
+
+# ── Datasets (too large for git) ─────────────────────────────
+dataset/
+
+# ── Pipeline output ──────────────────────────────────────────
+output/
+
+# ── Jupyter / IPython ────────────────────────────────────────
+.ipynb_checkpoints/
+
+# ── OS files ─────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── IDE ──────────────────────────────────────────────────────
+.vscode/
+.idea/

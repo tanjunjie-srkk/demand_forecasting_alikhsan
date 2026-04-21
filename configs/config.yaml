@@ -1,41 +1,60 @@
 data:
-  sales_path: ./dataset/POC_AI_SALES_ANALYSIS.csv
-  skuerp_path: ./dataset/POC_AI_SKUERP_MASTER.csv
-  outlet_master_path: ./dataset/POC_AI_OUTLET_MASTER.csv
-  stock_lock_path: ./dataset/v2/POC_AI_STOCK_LOCK.csv
+  sales_path: ./dataset/v2/POC_AI_SALES_ANALYSIS.csv
+  skuerp_path: ./dataset/v2/POC_AI_SKUERP_MASTER.csv
+  outlet_master_path: ./dataset/v2/POC_AI_OUTLET_MASTER.csv
 
 preprocessing:
-  min_weeks: 20
+  min_weeks: 52
 
 feature_engineering:
   include_time_features: true
-  include_stock_lock: true
-  lag_features: [1, 2, 4]
+  include_holidays: true
+  lag_features: [1, 2, 4, 8, 13]
   rolling_windows: [4, 8]
+  excluded_features: [cumulative_sales, weeks_since_first_sale]
+
+validation:
+  strategy: walk_forward
+  n_folds: 3
+  test_weeks_per_fold: 13
+  embargo_weeks: 1
+  final_holdout_weeks: 13
+  min_train_weeks: 52
 
 model:
-  type: gradient_boosting
+  type: lightgbm
   params:
-    n_estimators: 300
-    max_depth: 5
+    n_estimators: 1000
+    num_leaves: 31
+    max_depth: -1
     learning_rate: 0.05
     subsample: 0.8
-    min_samples_leaf: 10
+    colsample_bytree: 0.8
+    min_child_samples: 20
+    reg_alpha: 0.1
+    reg_lambda: 0.1
     random_state: 42
+    verbose: -1
+  early_stopping_rounds: 50
 
 training:
   target: Sales Qty
-  test_weeks: 8
+  test_weeks: 13
   random_state: 42
   run_baseline: true
+  sample_weight_decay: 0.995
   baseline_run_name: baseline_naive
-  model_run_name: gradient_boosting
+  model_run_name: lightgbm_v1
   summary_run_name: experiment_summary
+
+tuning:
+  enabled: false
+  n_trials: 100
 
 mlflow:
   tracking_uri: ./mlruns
   experiment_name: demand_forecasting
   run_description: >
-    Baseline experiment with GradientBoosting (300 trees, lr=0.05, depth=5).
-    Weekly SKU-level demand forecasting using lag + rolling features.
-    Purpose: establish initial benchmark metrics.
+    LightGBM with validated 17-feature set (Tier 1+2).
+    Weekly Category-level demand forecasting.
+    Walk-forward CV (3 folds) + 13-week final hold-out.

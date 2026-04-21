@@ -86,41 +86,32 @@ def build_weekly_timeseries(
     sales: pd.DataFrame,
     skuerp: pd.DataFrame,
     outlet_master: pd.DataFrame,
+    aggregate : list[str] = ["Category", "Subcate"],
     stock_lock: pd.DataFrame | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     sales_base = sales.copy()
     sales_base["Sales Date"] = pd.to_datetime(sales_base["Sales Date"], errors="coerce")
     sales_base = sales_base.dropna(subset=["Sales Date"])
 
-    sales_base["Week Start"] = sales_base["Sales Date"].dt.to_period("W-MON").dt.start_time
+    sales_base["Week Start"] = sales_base["Sales Date"].dt.to_period("W-SUN").dt.start_time
 
     sales_enriched = (
         sales_base.merge(skuerp, on="Skuerp", how="left").merge(outlet_master, on="Outlet", how="left")
     )
 
+    # Determine which numeric columns to aggregate (Gross Amount may not always exist)
+    _agg_cols = ["Sales Qty", "Sales Amount"]
+    if "Gross Amount" in sales_enriched.columns:
+        _agg_cols.append("Gross Amount")
+
     weekly_sku_ts = (
         sales_enriched.groupby(
-            [
-                "Week Start",
-                "Skuerp",
-                "SKU",
-                "Size",
-                "Descr",
-                "Division",
-                "Brand",
-                "Category",
-                "Subcate",
-                "Gender",
-                "Color",
-                "Product Life Cycle",
-                "Inventory Type",
-            ],
+            ["Week Start"] + aggregate,
             as_index=False,
-        )[["Sales Qty", "Sales Amount"]]
+        )[_agg_cols]
         .sum()
-        .sort_values(["Skuerp", "Week Start"])
+        .sort_values(["Week Start"] + aggregate)
     )
-
     weekly_sku_outlet_ts = (
         sales_enriched.groupby(
             [
@@ -149,7 +140,7 @@ def build_weekly_timeseries(
                 "Inventory Type",
             ],
             as_index=False,
-        )[["Sales Qty", "Sales Amount"]]
+        )[_agg_cols]
         .sum()
         .sort_values(["Skuerp", "Outlet", "Week Start"])
     )

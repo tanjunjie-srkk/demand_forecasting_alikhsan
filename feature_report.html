@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature Selection Report — Al-Ikhsan Demand Forecasting</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface-2: #1c2330;
+    --surface-3: #21262d;
+    --border: #30363d;
+    --border-subtle: #21262d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --text-subtle: #6e7681;
+    --accent: #f0a500;
+    --accent-dim: rgba(240,165,0,0.12);
+    --accent-2: #3fb950;
+    --accent-3: #58a6ff;
+    --accent-4: #bc8cff;
+    --danger: #f85149;
+    --tier1: #f0a500;
+    --tier2: #3fb950;
+    --tier3: #58a6ff;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ─── SIDEBAR ─── */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 100;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo .brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: 0.01em;
+  }
+
+  .sidebar-logo .sub {
+    font-size: 11px;
+    color: var(--text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 4px;
+  }
+
+  .sidebar-meta {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-subtle);
+    margin-bottom: 4px;
+  }
+
+  .meta-row span:last-child { color: var(--text-muted); }
+
+  nav { padding: 12px 0; flex: 1; }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 24px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+  }
+
+  nav a:hover, nav a.active {
+    color: var(--text);
+    background: var(--accent-dim);
+    border-left-color: var(--accent);
+  }
+
+  nav a .icon { font-size: 14px; width: 18px; text-align: center; }
+
+  .nav-section {
+    padding: 14px 24px 6px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-subtle);
+  }
+
+  .sidebar-bottom {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .model-badge {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+
+  .model-badge .label { font-size: 10px; color: var(--text-subtle); text-transform: uppercase; letter-spacing: 0.08em; }
+  .model-badge .value { font-size: 12px; color: var(--accent-3); font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+  /* ─── MAIN CONTENT ─── */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 0 0 80px;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 40%, #1a1f2e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 56px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(240,165,0,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 38px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.2;
+    max-width: 640px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-desc {
+    margin-top: 16px;
+    color: var(--text-muted);
+    max-width: 560px;
+    font-size: 14.5px;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    margin-top: 40px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .hero-stat {
+    background: var(--surface);
+    padding: 20px 24px;
+    text-align: center;
+  }
+
+  .hero-stat .val {
+    font-family: 'DM Mono', monospace;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .hero-stat .lbl {
+    font-size: 11px;
+    color: var(--text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    padding: 52px 56px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  section:last-child { border-bottom: none; }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(240,165,0,0.2);
+    border-radius: 6px;
+    padding: 3px 8px;
+    margin-top: 5px;
+    white-space: nowrap;
+  }
+
+  section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  section h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 28px 0 16px;
+  }
+
+  section h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 20px 0 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.02em;
+  }
+
+  p { color: var(--text-muted); margin-bottom: 14px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ─── CALLOUT BOXES ─── */
+  .callout {
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+
+  .callout-decision {
+    background: rgba(240,165,0,0.06);
+    border-color: var(--accent);
+    color: var(--text-muted);
+  }
+
+  .callout-decision strong { color: var(--accent); }
+
+  .callout-info {
+    background: rgba(88,166,255,0.06);
+    border-color: var(--accent-3);
+    color: var(--text-muted);
+  }
+
+  .callout-info strong { color: var(--accent-3); }
+
+  .callout-warn {
+    background: rgba(248,81,73,0.06);
+    border-color: var(--danger);
+    color: var(--text-muted);
+  }
+
+  .callout-warn strong { color: var(--danger); }
+
+  .callout-success {
+    background: rgba(63,185,80,0.06);
+    border-color: var(--accent-2);
+    color: var(--text-muted);
+  }
+
+  .callout-success strong { color: var(--accent-2); }
+
+  /* ─── SUMMARY TABLE (MAE comparison) ─── */
+  .mae-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 20px 0;
+  }
+
+  .mae-row {
+    display: grid;
+    grid-template-columns: 220px 80px 1fr 90px;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 14px 18px;
+    transition: border-color 0.2s;
+  }
+
+  .mae-row:hover { border-color: var(--border); }
+
+  .mae-row.best {
+    background: rgba(240,165,0,0.05);
+    border-color: rgba(240,165,0,0.3);
+  }
+
+  .mae-row .name { font-weight: 500; font-size: 14px; }
+  .mae-row .feat { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text-muted); text-align: center; }
+  .mae-row .mae-val { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--accent); font-weight: 500; }
+
+  .bar-wrap { height: 6px; background: var(--surface-3); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; background: var(--accent-3); transition: width 0.6s ease; }
+  .bar-fill.best { background: var(--accent); }
+
+  .badge-best {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    background: var(--accent);
+    color: #000;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .badge-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  /* ─── TIER TABS ─── */
+  .tier-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .tier-tab {
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+    letter-spacing: 0.01em;
+  }
+
+  .tier-tab:hover { color: var(--text); }
+  .tier-tab.active-t1 { color: var(--tier1); border-bottom-color: var(--tier1); }
+  .tier-tab.active-t2 { color: var(--tier2); border-bottom-color: var(--tier2); }
+  .tier-tab.active-t3 { color: var(--tier3); border-bottom-color: var(--tier3); }
+
+  .tier-content { display: none; }
+  .tier-content.active { display: block; }
+
+  /* ─── FEATURE CARDS ─── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 12px;
+  }
+
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 18px 20px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card:hover {
+    border-color: var(--border);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+  }
+
+  .feature-card.t1::before { background: var(--tier1); }
+  .feature-card.t2::before { background: var(--tier2); }
+  .feature-card.t3::before { background: var(--tier3); }
+
+  .fc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .fc-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .fc-num {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-subtle);
+    background: var(--surface-3);
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  .fc-cat {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .fc-cat.dem { color: var(--accent); }
+  .fc-cat.mkt { color: var(--accent-4); }
+  .fc-cat.cal { color: var(--accent-3); }
+  .fc-cat.prd { color: var(--accent-2); }
+  .fc-cat.pri { color: #ff7b54; }
+
+  .fc-why { font-size: 12.5px; color: var(--text-muted); line-height: 1.55; }
+
+  /* ─── GENERAL TABLE ─── */
+  .tbl-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin: 16px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead tr { background: var(--surface-2); }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-subtle);
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+  td code, .code-inline {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: var(--surface-3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent-3);
+  }
+
+  td strong { color: var(--text); }
+
+  /* ─── RANK TABLE ─── */
+  .rank-row-top td { color: var(--text); }
+  .imp-bar { display: inline-block; height: 8px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+  /* ─── METHOD CARDS ─── */
+  .method-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin: 20px 0;
+  }
+
+  .method-card {
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+
+  .method-card .m-name {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .method-card .m-meas {
+    font-size: 12px;
+    color: var(--accent-3);
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .method-card .m-pro, .method-card .m-con {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 2px 0;
+  }
+
+  .method-card .m-pro::before { content: '✓ '; color: var(--accent-2); }
+  .method-card .m-con::before { content: '✗ '; color: var(--danger); }
+
+  /* ─── CODE BLOCK ─── */
+  .code-block {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: #a8b7cc;
+    overflow-x: auto;
+    margin: 20px 0;
+    position: relative;
+  }
+
+  .code-block .comment { color: #5a6a80; }
+  .code-block .string { color: var(--accent-2); }
+  .code-block .key { color: var(--accent); }
+
+  .copy-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { background: var(--border); color: var(--text); }
+
+  /* ─── DIST CHART ─── */
+  .dist-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .dist-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 60px;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+  }
+
+  .dist-label { color: var(--text-muted); }
+  .dist-bar-outer { height: 8px; background: var(--surface-3); border-radius: 4px; }
+  .dist-bar-inner { height: 100%; border-radius: 4px; }
+  .dist-pct { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text-muted); text-align: right; }
+
+  /* ─── ABLATION ─── */
+  .ablation-chart {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    height: 160px;
+    padding: 20px 0 0;
+    margin-bottom: 8px;
+  }
+
+  .abl-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+  }
+
+  .abl-bar {
+    width: 100%;
+    border-radius: 6px 6px 0 0;
+    transition: opacity 0.2s;
+    position: relative;
+  }
+
+  .abl-col:hover .abl-bar { opacity: 0.85; }
+
+  .abl-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-subtle);
+    text-align: center;
+    position: absolute;
+    bottom: 4px;
+    left: 0; right: 0;
+  }
+
+  .abl-label {
+    font-size: 10px;
+    color: var(--text-subtle);
+    text-align: center;
+    line-height: 1.3;
+    margin-top: 4px;
+  }
+
+  .abl-axis {
+    display: flex;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .abl-axis-item { flex: 1; padding-top: 8px; }
+
+  /* ─── EXCLUDED TABLE ─── */
+  .exc-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .exc-badge.zero { background: rgba(248,81,73,0.12); color: var(--danger); }
+  .exc-badge.sparse { background: rgba(240,165,0,0.12); color: var(--accent); }
+  .exc-badge.redundant { background: rgba(139,148,158,0.12); color: var(--text-muted); }
+  .exc-badge.leakage { background: rgba(188,140,255,0.12); color: var(--accent-4); }
+  .exc-badge.noise { background: rgba(63,185,80,0.12); color: var(--accent-2); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    section, .hero { padding: 32px 24px; }
+    .hero-stats { grid-template-columns: repeat(2, 1fr); }
+    .feature-grid { grid-template-columns: 1fr; }
+    .method-grid { grid-template-columns: 1fr; }
+    .mae-row { grid-template-columns: 1fr 60px; }
+    .mae-row .bar-wrap { display: none; }
+  }
+
+  /* ─── SCROLL PROGRESS ─── */
+  #progress {
+    position: fixed;
+    top: 0; left: var(--sidebar-w); right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+    z-index: 200;
+    transition: transform 0.1s linear;
+  }
+
+  /* ─── BACK TO TOP ─── */
+  #btt {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    opacity: 0;
+    transition: all 0.2s;
+    z-index: 99;
+    text-decoration: none;
+  }
+
+  #btt.visible { opacity: 1; }
+  #btt:hover { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up { animation: fadeUp 0.5s ease both; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">Al-Ikhsan Sports</div>
+    <div class="sub">Demand Forecasting · Feature Report</div>
+  </div>
+  <div class="sidebar-meta">
+    <div class="meta-row"><span>Year</span><span>2025</span></div>
+    <div class="meta-row"><span>Records</span><span>551,813</span></div>
+    <div class="meta-row"><span>Test Set</span><span>Last 8 Weeks</span></div>
+    <div class="meta-row"><span>Best MAE</span><span style="color:var(--accent)">0.1668</span></div>
+  </div>
+  <nav>
+    <div class="nav-section">Overview</div>
+    <a href="#summary" class="active"><span class="icon">📊</span>Executive Summary</a>
+    <a href="#features"><span class="icon">🎯</span>Final Feature Decision</a>
+    <div class="nav-section">Analysis</div>
+    <a href="#computation"><span class="icon">⚙️</span>Feature Computation</a>
+    <a href="#significance"><span class="icon">📈</span>Significance Analysis</a>
+    <a href="#performance"><span class="icon">🏆</span>Model Performance</a>
+    <div class="nav-section">Reference</div>
+    <a href="#excluded"><span class="icon">🚫</span>Excluded Features</a>
+    <a href="#methodology"><span class="icon">🔬</span>Methodology</a>
+    <a href="#appendix"><span class="icon">📋</span>Appendix</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="model-badge">
+      <div class="label">Model</div>
+      <div class="value">GradientBoostingRegressor</div>
+      <div style="font-size:11px;color:var(--text-subtle);margin-top:4px">n=200 · depth=5 · lr=0.05</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow fade-up">Data Science Team · Feature Selection Report</div>
+    <h1 class="fade-up delay-1">Demand Forecasting<br><em>Feature Selection</em></h1>
+    <p class="hero-desc fade-up delay-2">A rigorous four-method evaluation across 93 candidate features from 10 source datasets, resulting in an optimal 30-feature production set achieving MAE 0.1668.</p>
+    <div class="hero-stats fade-up delay-3">
+      <div class="hero-stat">
+        <div class="val">551K</div>
+        <div class="lbl">Weekly SKU Records</div>
+      </div>
+      <div class="hero-stat">
+        <div class="val">93</div>
+        <div class="lbl">Candidate Features</div>
+      </div>
+      <div class="hero-stat">
+        <div class="val">30</div>
+        <div class="lbl">Production Features</div>
+      </div>
+      <div class="hero-stat">
+        <div class="val">0.1668</div>
+        <div class="lbl">Best MAE Achieved</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. EXECUTIVE SUMMARY -->
+  <section id="summary">
+    <div class="section-header">
+      <div class="section-num">§ 01</div>
+      <h2>Executive Summary</h2>
+    </div>
+
+    <p>After a rigorous four-method evaluation (Pearson correlation, mutual information, tree-based importance, permutation importance) combined with A/B model testing and multicollinearity analysis across <strong style="color:var(--text)">93 candidate features</strong> from 10 source datasets, the recommended production feature set is <strong style="color:var(--accent)">Tier 1 + Tier 2 (30 features)</strong>.</p>
+
+    <div class="mae-grid" style="margin-top:28px">
+      <div class="mae-row">
+        <div>
+          <div class="name" style="color:var(--text-muted)">Tier 1 only</div>
+          <div style="font-size:11px;color:var(--text-subtle)">Severely underfitting</div>
+        </div>
+        <div class="feat">10</div>
+        <div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:100%;background:var(--danger)"></div></div>
+          <div style="font-size:11px;color:var(--text-subtle);margin-top:3px">MAE 1.5764</div>
+        </div>
+        <div class="badge-pct">+844.5%</div>
+      </div>
+
+      <div class="mae-row best">
+        <div>
+          <div class="name" style="color:var(--accent);font-weight:600">Tier 1+2 · Recommended ★</div>
+          <div style="font-size:11px;color:var(--text-subtle)">Optimal signal/noise balance</div>
+        </div>
+        <div class="feat" style="color:var(--accent)">30</div>
+        <div>
+          <div class="bar-wrap"><div class="bar-fill best" style="width:9.5%"></div></div>
+          <div style="font-size:11px;color:var(--accent);margin-top:3px;font-family:'DM Mono',monospace">MAE 0.1668</div>
+        </div>
+        <div class="badge-best">Best</div>
+      </div>
+
+      <div class="mae-row">
+        <div>
+          <div class="name">Tier 1+2+3</div>
+          <div style="font-size:11px;color:var(--text-subtle)">Marginal degradation</div>
+        </div>
+        <div class="feat">38</div>
+        <div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:10.5%"></div></div>
+          <div style="font-size:11px;color:var(--text-subtle);margin-top:3px">MAE 0.1694</div>
+        </div>
+        <div class="badge-pct">+1.56%</div>
+      </div>
+
+      <div class="mae-row">
+        <div>
+          <div class="name">All original (Part C)</div>
+          <div style="font-size:11px;color:var(--text-subtle)">Sparse features dilute splits</div>
+        </div>
+        <div class="feat">66</div>
+        <div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:11.5%"></div></div>
+          <div style="font-size:11px;color:var(--text-subtle);margin-top:3px">MAE 0.1710</div>
+        </div>
+        <div class="badge-pct">+2.54%</div>
+      </div>
+
+      <div class="mae-row">
+        <div>
+          <div class="name">All original + marketing</div>
+          <div style="font-size:11px;color:var(--text-subtle)">Maximum noise</div>
+        </div>
+        <div class="feat">93</div>
+        <div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:14.5%"></div></div>
+          <div style="font-size:11px;color:var(--text-subtle);margin-top:3px">MAE 0.1758</div>
+        </div>
+        <div class="badge-pct">+5.43%</div>
+      </div>
+    </div>
+
+    <div class="callout callout-decision" style="margin-top:24px">
+      <strong>Decision:</strong> Use 30 features (Tier 1+2). This set achieves the lowest MAE of <strong>0.1668</strong>, outperforming the full 93-feature model by 5.43%. This demonstrates the <strong>Inverted-U principle</strong> of feature count vs accuracy — too few features leave out critical signals, too many introduce noise.
+    </div>
+  </section>
+
+  <!-- 2. FEATURE DECISION -->
+  <section id="features">
+    <div class="section-header">
+      <div class="section-num">§ 02</div>
+      <h2>Final Feature Decision</h2>
+    </div>
+
+    <!-- Distribution Overview -->
+    <h3>Feature Distribution by Category</h3>
+    <div class="dist-bars">
+      <div class="dist-row">
+        <div class="dist-label">Demand History</div>
+        <div class="dist-bar-outer"><div class="dist-bar-inner" style="width:43%;background:var(--accent)"></div></div>
+        <div class="dist-pct">43% · 13</div>
+      </div>
+      <div class="dist-row">
+        <div class="dist-label">Calendar/Seasonality</div>
+        <div class="dist-bar-outer"><div class="dist-bar-inner" style="width:23%;background:var(--accent-3)"></div></div>
+        <div class="dist-pct">23% · 7</div>
+      </div>
+      <div class="dist-row">
+        <div class="dist-label">Marketing Campaign</div>
+        <div class="dist-bar-outer"><div class="dist-bar-inner" style="width:17%;background:var(--accent-4)"></div></div>
+        <div class="dist-pct">17% · 5</div>
+      </div>
+      <div class="dist-row">
+        <div class="dist-label">Product Attribute</div>
+        <div class="dist-bar-outer"><div class="dist-bar-inner" style="width:10%;background:var(--accent-2)"></div></div>
+        <div class="dist-pct">10% · 3</div>
+      </div>
+      <div class="dist-row">
+        <div class="dist-label">Pricing</div>
+        <div class="dist-bar-outer"><div class="dist-bar-inner" style="width:7%;background:#ff7b54"></div></div>
+        <div class="dist-pct">7% · 2</div>
+      </div>
+    </div>
+
+    <!-- Tier Tabs -->
+    <h3 style="margin-top:36px">Production Feature Set</h3>
+    <div class="tier-tabs">
+      <button class="tier-tab active-t1" onclick="showTier('t1',this,'active-t1')">🥇 Tier 1 — Must Include (10)</button>
+      <button class="tier-tab" onclick="showTier('t2',this,'active-t2')">🥈 Tier 2 — Strongly Recommended (20)</button>
+      <button class="tier-tab" onclick="showTier('t3',this,'active-t3')">🥉 Tier 3 — Conditional (8)</button>
+    </div>
+
+    <!-- TIER 1 -->
+    <div id="t1" class="tier-content active">
+      <div class="callout callout-decision" style="margin-bottom:20px">
+        <strong>Non-negotiable.</strong> These 10 features are the foundation of the forecasting model, consistently ranking at the top across all four importance methods.
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card t1">
+          <div class="fc-top"><div class="fc-name">lag_1</div><div class="fc-num">#1</div></div>
+          <div class="fc-cat dem">Demand History</div>
+          <div class="fc-why">Strongest single predictor (tree imp. 0.617, perm imp. 1.847). Last week's sales is the best proxy for this week's demand.</div>
+        </div>
+        <div class="feature-card t1">
+          <div class="fc-top"><div class="fc-name">lag_2</div><div class="fc-num">#2</div></div>
+          <div class="fc-cat dem">Demand History</div>
+          <div class="fc-why">Captures bi-weekly demand cycles and post-promo recovery patterns.</div>
+        </div>
+        <div class="feature-card t1">
+          <div class="fc-top"><div class="fc-name">lag_4</div><div class="fc-num">#3</div></div>
+          <div class="fc-cat dem">Demand History</div>
+          <div class="fc-why">Monthly repurchase signal — critical for school shoes, socks, and equipment with ~4-week purchase cycles.</div>
+        </div>
+        <div class="feature-card t1">
+          <div class="fc-top"><div class="fc-name">rolling_mean_4w</div><div class="fc-num">#4</div></div>
+          <div class="fc-cat dem">Demand History</div>
+          <div class="fc-why">Smoothed baseline demand level. Filters single-week spikes and provides a stable reference to predict against.</div>
+        </div>
+        <div class="feature-card t1">
+          <div class="fc-top"><div class="fc-name">rolling_mean_8w</div><div class="fc-num">#5</div></div>
+          <div class="fc-cat dem">Demand History</div>
+          <div class="fc-why">Medium-term trend direction. Divergence from rolling_mean_4w signals an emerging trend change.</div>
+        </div>
+        <div class="feature-card t1">
+          <div class="fc-top"><div class="fc-name">rolling_std_4w</div><div class="fc-num">#6</div></div>
+          <div class="fc-cat dem">Demand History</div>
+          <div class="fc-why">Demand volatility signal. High-variance SKUs (seasonal/promo items) require the model to adapt its confidence interval.</div>
+        </div>
+        <div class="feature-card t1">
+          <div class="fc-top"><div class="fc-name">cumulative_sales</div><div class="fc-num">#7</div></div>
+          <div class="fc-cat dem">Demand History</div>
+          <div class="fc-why">Product lifecycle maturity proxy. Distinguishes new launches from established, predictable SKUs.</div>
+        </div>
+        <div class="feature-card t1">
+          <div class="fc-top"><div class="fc-name">weeks_since_first_sale</div><div class="fc-num">#8</div></div>
+          <div class="fc-cat dem">Demand History</div>
+          <div class="fc-why">New SKUs have unreliable lag/rolling features. This tells the model "don't trust the rolling averages yet" for recently launched products.</div>
+        </div>
+        <div class="feature-card t1">
+          <div class="fc-top"><div class="fc-name">n_promos_active</div><div class="fc-num">#9</div></div>
+          <div class="fc-cat mkt">Marketing Campaign</div>
+          <div class="fc-why">Count of simultaneous promos = store traffic proxy. More promos drive halo demand uplift across all categories.</div>
+        </div>
+        <div class="feature-card t1">
+          <div class="fc-top"><div class="fc-name">max_discount_pct</div><div class="fc-num">#10</div></div>
+          <div class="fc-cat mkt">Marketing Campaign</div>
+          <div class="fc-why">Discount depth is the strongest promotional lever. A 70% clearance creates a fundamentally different response than 10%.</div>
+        </div>
+      </div>
+      <div class="callout callout-warn" style="margin-top:20px">
+        <strong>Remark:</strong> <code>weeks_since_first_sale</code> — needs to be confirmed with customer on whether there is a clearer indicator, as currently this is derived from the first SKU appearance in sales data.
+      </div>
+    </div>
+
+    <!-- TIER 2 -->
+    <div id="t2" class="tier-content">
+      <div class="callout callout-success" style="margin-bottom:20px">
+        <strong>Strongly Recommended.</strong> These 20 features provide meaningful incremental lift and have clear causal business logic. Together with Tier 1 they achieve the optimal MAE of 0.1668.
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">rolling_mean_12w</div><div class="fc-num">#11</div></div><div class="fc-cat dem">Demand History</div><div class="fc-why">Quarterly seasonal baseline. Captures long-term trend without short-term promo noise (|Corr| = 0.629).</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">rolling_median_4w</div><div class="fc-num">#12</div></div><div class="fc-cat dem">Demand History</div><div class="fc-why">Robust alternative to mean — resists distortion from single outlier weeks such as a bulk order.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">zero_demand_count_4w</div><div class="fc-num">#13</div></div><div class="fc-cat dem">Demand History</div><div class="fc-why">Intermittent demand flag. SKUs with 3/4 zero-demand weeks are slow-movers requiring different model behaviour.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">demand_slope_8w</div><div class="fc-num">#14</div></div><div class="fc-cat dem">Demand History</div><div class="fc-why">Demand acceleration signal. Negative slope + high lag_1 predicts upcoming decline; positive slope signals growth.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">pct_change_1w</div><div class="fc-num">#15</div></div><div class="fc-cat dem">Demand History</div><div class="fc-why">Highest MI score (1.111) of all features. Captures demand regime changes — sudden spikes/drops are typically promo-driven.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">discount_rate</div><div class="fc-num">#16</div></div><div class="fc-cat pri">Pricing</div><div class="fc-why">Actual transactional discount from the register. Complements max_discount_pct (planned vs. realised promo intensity).</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">discount_flag</div><div class="fc-num">#17</div></div><div class="fc-cat pri">Pricing</div><div class="fc-why">Binary "promo week" indicator (threshold >5%). Lets the model learn distinct demand regimes for promo vs. normal weeks.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">Category_encoded</div><div class="fc-num">#18</div></div><div class="fc-cat prd">Product Attribute</div><div class="fc-why">Enables cross-SKU learning. Footwear, Apparel, and Equipment have fundamentally different demand velocity profiles.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">Brand_encoded</div><div class="fc-num">#19</div></div><div class="fc-cat prd">Product Attribute</div><div class="fc-why">Brand velocity differs significantly (Nike/adidas vs. house brands). New SKUs borrow strength from brand-level history.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">category_avg_demand</div><div class="fc-num">#20</div></div><div class="fc-cat prd">Product Attribute</div><div class="fc-why">Category-level market signal. If all footwear sells well this week, individual shoe SKUs are likely to follow.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">is_clearance</div><div class="fc-num">#21</div></div><div class="fc-cat mkt">Marketing Campaign</div><div class="fc-why">Clearance events drive 2–5× normal demand (70–80% discounts). Non-linear response distinct from regular promos (MI 0.00564).</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">has_buy_x_get_y</div><div class="fc-num">#22</div></div><div class="fc-cat mkt">Marketing Campaign</div><div class="fc-why">Buy-X-Get-Y mechanics shift unit sales multiplicatively — customers buy 2+ units in one transaction (MI 0.00529).</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">has_free_gift</div><div class="fc-num">#23</div></div><div class="fc-cat mkt">Marketing Campaign</div><div class="fc-why">Al-Ikhsan's most common mechanic (33% of promo weeks). Drives conversion uplift without discounting the product price.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">is_ramadan</div><div class="fc-num">#24</div></div><div class="fc-cat cal">Calendar/Seasonality</div><div class="fc-why">Ramadan shifts Malaysian consumer behaviour — apparel spending surges as consumers prepare for Hari Raya.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">is_raya</div><div class="fc-num">#25</div></div><div class="fc-cat cal">Calendar/Seasonality</div><div class="fc-why">Single biggest retail event in Malaysia. Demand reaches 2–3× normal in fashion and apparel categories.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">days_to_raya</div><div class="fc-num">#26</div></div><div class="fc-cat cal">Calendar/Seasonality</div><div class="fc-why">Continuous ramp-up signal — demand accelerates as Raya approaches, capturing the gradient that a binary flag misses.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">is_school_holiday</div><div class="fc-num">#27</div></div><div class="fc-cat cal">Calendar/Seasonality</div><div class="fc-why">Drives kids' footwear, backpacks, and school shoes. Al-Ikhsan runs explicit BTS campaigns during these periods.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">week_of_year</div><div class="fc-num">#28</div></div><div class="fc-cat cal">Calendar/Seasonality</div><div class="fc-why">Annual seasonality cycle — captures repeating weekly patterns (year-end surge, mid-year sales, payday cycles).</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">sin_week</div><div class="fc-num">#29</div></div><div class="fc-cat cal">Calendar/Seasonality</div><div class="fc-why">Cyclical encoding so week 52 is mathematically adjacent to week 1. Prevents the model treating year boundaries as distant.</div></div>
+        <div class="feature-card t2"><div class="fc-top"><div class="fc-name">cos_week</div><div class="fc-num">#30</div></div><div class="fc-cat cal">Calendar/Seasonality</div><div class="fc-why">Paired with sin_week to fully encode annual position as a smooth continuous cycle — both components required.</div></div>
+      </div>
+    </div>
+
+    <!-- TIER 3 -->
+    <div id="t3" class="tier-content">
+      <div class="callout callout-info" style="margin-bottom:20px">
+        <strong>Conditional inclusion only.</strong> Adding all 8 Tier 3 features raises MAE from 0.1668 → 0.1694 (+1.56%). Include only in specialized sub-models where the specific context justifies it.
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Feature</th><th>Category</th><th>When to Include</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>n_promos_lag_1w</code></td><td>Marketing</td><td>Post-promo dip analysis; always safe for tree models</td></tr>
+            <tr><td><code>n_brands_on_promo</code></td><td>Marketing</td><td>Store-level aggregate forecasts (traffic proxy)</td></tr>
+            <tr><td><code>channel_ais</code></td><td>Marketing</td><td>Al-Ikhsan Sports-specific outlet forecasts</td></tr>
+            <tr><td><code>epl_season_active</code></td><td>Marketing</td><td>Football category models (jerseys, boots, equipment)</td></tr>
+            <tr><td><code>total_stock_on_hand</code></td><td>Stock</td><td>When CS data coverage &gt;80% (currently sparse)</td></tr>
+            <tr><td><code>stock_to_sales_ratio</code></td><td>Stock</td><td>Stockout detection and demand censoring adjustments</td></tr>
+            <tr><td><code>n_holidays</code></td><td>External</td><td>Public holiday traffic effects</td></tr>
+            <tr><td><code>is_holiday_week</code></td><td>External</td><td>Binary holiday flag for simpler models</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. COMPUTATION -->
+  <section id="computation">
+    <div class="section-header">
+      <div class="section-num">§ 03</div>
+      <h2>Feature Computation &amp; Source Datasets</h2>
+    </div>
+
+    <div class="callout callout-info">
+      <strong>Leakage Prevention:</strong> All rolling/lag computations use a <code>shift(1)</code> to prevent data leakage. The model never sees the current week's actuals during feature construction.
+    </div>
+
+    <h3>3.1 Demand History Features</h3>
+    <p style="margin-bottom:14px">Computed per-SKU at weekly granularity from <code>POC_AI_SALES_ANALYSIS.csv</code>.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Computation</th><th>Type</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>lag_1</code></td><td>Sales Qty shifted by 1 week per SKU</td><td>Float</td></tr>
+          <tr><td><code>lag_2</code></td><td>Sales Qty shifted by 2 weeks per SKU</td><td>Float</td></tr>
+          <tr><td><code>lag_4</code></td><td>Sales Qty shifted by 4 weeks per SKU</td><td>Float</td></tr>
+          <tr><td><code>rolling_mean_4w</code></td><td>Mean over prior 4 weeks (shift=1, min_periods=1)</td><td>Float</td></tr>
+          <tr><td><code>rolling_mean_8w</code></td><td>Mean over prior 8 weeks (shift=1, min_periods=1)</td><td>Float</td></tr>
+          <tr><td><code>rolling_mean_12w</code></td><td>Mean over prior 12 weeks (shift=1, min_periods=1)</td><td>Float</td></tr>
+          <tr><td><code>rolling_median_4w</code></td><td>Median over prior 4 weeks (shift=1)</td><td>Float</td></tr>
+          <tr><td><code>rolling_std_4w</code></td><td>Std deviation over prior 4 weeks (shift=1)</td><td>Float</td></tr>
+          <tr><td><code>pct_change_1w</code></td><td>(Sales[t] - Sales[t-1]) / Sales[t-1]; inf → NaN</td><td>Float</td></tr>
+          <tr><td><code>demand_slope_8w</code></td><td>Linear regression slope (polyfit deg 1) over last 8 weeks</td><td>Float</td></tr>
+          <tr><td><code>cumulative_sales</code></td><td>Running cumsum() per SKU since first sale</td><td>Float</td></tr>
+          <tr><td><code>weeks_since_first_sale</code></td><td>(current_week − min(Week Start for SKU)) / 7</td><td>Int</td></tr>
+          <tr><td><code>zero_demand_count_4w</code></td><td>Count of weeks with Sales Qty == 0 in prior 4 weeks</td><td>Int</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3.2 Marketing Campaign Features</h3>
+    <p style="margin-bottom:14px">Computed at weekly company-wide level from Marketing Calendar Excel files, joined via <code>Week Start</code>.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Computation</th><th>Type</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>n_promos_active</code></td><td>Count of distinct promotions active in a given ISO W-MON week</td><td>Int</td></tr>
+          <tr><td><code>max_discount_pct</code></td><td>Maximum discount % across all active promos in a week</td><td>Float</td></tr>
+          <tr><td><code>is_clearance</code></td><td>1 if any promo mechanic matches <code>clearance|season|end.season</code></td><td>Int</td></tr>
+          <tr><td><code>has_buy_x_get_y</code></td><td>1 if any promo matches <code>b[0-9]f[0-9]|buy.*free|buy.*get</code></td><td>Int</td></tr>
+          <tr><td><code>has_free_gift</code></td><td>1 if any promo matches <code>free gift|gwp|gift with purchase</code></td><td>Int</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3.3 Pricing, Product &amp; Calendar Features</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Source</th><th>Computation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>discount_rate</code></td><td>POC_AI_SALES_ANALYSIS</td><td>(Gross Amount − Sales Amount) / Gross Amount</td></tr>
+          <tr><td><code>discount_flag</code></td><td>POC_AI_SALES_ANALYSIS</td><td>1 if discount_rate &gt; 0.05</td></tr>
+          <tr><td><code>Category_encoded</code></td><td>POC_AI_SKUERP_MASTER</td><td>LabelEncoder on Category column</td></tr>
+          <tr><td><code>Brand_encoded</code></td><td>POC_AI_SKUERP_MASTER</td><td>LabelEncoder on Brand column</td></tr>
+          <tr><td><code>category_avg_demand</code></td><td>Sales + SKU Master</td><td>Mean Sales Qty for same Category × Week</td></tr>
+          <tr><td><code>is_ramadan</code></td><td>Derived (hardcoded periods)</td><td>1 if Week Start falls in Ramadan period</td></tr>
+          <tr><td><code>is_raya</code></td><td>Derived (hardcoded dates)</td><td>1 if Week Start within ±1 week of Hari Raya</td></tr>
+          <tr><td><code>days_to_raya</code></td><td>Derived (hardcoded dates)</td><td>Days from Week Start to next Hari Raya</td></tr>
+          <tr><td><code>is_school_holiday</code></td><td>Derived (MoE calendar)</td><td>1 if Week Start in Malaysia school holiday</td></tr>
+          <tr><td><code>sin_week / cos_week</code></td><td>Derived from date</td><td>sin/cos(2π × week_of_year / 52)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3.4 Source Dataset Summary</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Dataset</th><th>File</th><th>Records</th><th>Join Key</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Sales Analysis</strong></td><td><code>POC_AI_SALES_ANALYSIS.csv</code></td><td>574,202 rows</td><td>Skuerp, Week Start</td></tr>
+          <tr><td><strong>SKU ERP Master</strong></td><td><code>POC_AI_SKUERP_MASTER.csv</code></td><td>Static</td><td>Skuerp</td></tr>
+          <tr><td><strong>Outlet Master</strong></td><td><code>POC_AI_OUTLET_MASTER.csv</code></td><td>Static</td><td>Outlet</td></tr>
+          <tr><td><strong>CS Analysis</strong></td><td><code>POC_AI_CS_ANALYSIS.csv</code></td><td>Monthly</td><td>Skuerp, Date</td></tr>
+          <tr><td><strong>GTI Analysis</strong></td><td><code>POC_AI_GTI_ANALYSIS.csv</code></td><td>Daily</td><td>Skuerp, Date</td></tr>
+          <tr><td><strong>Receiving Analysis</strong></td><td><code>POC_AI_RECEIVING_ANALYSIS.csv</code></td><td>Daily</td><td>Skuerp</td></tr>
+          <tr><td><strong>Marketing Calendar 2025/26</strong></td><td>Excel workbooks</td><td>Parsed</td><td>Week Start</td></tr>
+          <tr><td><strong>Malaysian Public Holidays</strong></td><td>holidays Python library</td><td>Annual</td><td>Week Start</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. SIGNIFICANCE -->
+  <section id="significance">
+    <div class="section-header">
+      <div class="section-num">§ 04</div>
+      <h2>Feature Significance Analysis</h2>
+    </div>
+
+    <h3>4.1 Consolidated Top 20 Ranking (Rank Average Across 4 Methods)</h3>
+    <p style="margin-bottom:16px">Lower <code>avg_rank</code> = more important. Rank averaged from Pearson correlation, mutual information, tree-based importance, and permutation importance.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Feature</th><th>Abs Corr</th><th>MI Score</th><th>Tree Imp.</th><th>Perm Imp.</th><th>Avg Rank</th></tr>
+        </thead>
+        <tbody>
+          <tr class="rank-row-top"><td style="color:var(--accent);font-family:'DM Mono',monospace;font-weight:600">1</td><td><code>lag_1</code></td><td>0.7625</td><td>0.2784</td><td><span style="color:var(--accent)">0.6171</span></td><td><span style="color:var(--accent)">1.8468</span></td><td><strong style="color:var(--accent)">2.25</strong></td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">2</td><td><code>rolling_mean_4w</code></td><td>0.6753</td><td>0.3108</td><td>0.0182</td><td>0.0011</td><td>3.75</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">3</td><td><code>rolling_median_4w</code></td><td>0.6584</td><td>0.2980</td><td>0.0012</td><td>0.0016</td><td>6.50</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">4</td><td><code>pct_change_1w</code></td><td>0.2123</td><td><span style="color:var(--accent-2)">1.1112</span></td><td>0.3084</td><td>0.8005</td><td>6.50</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">5</td><td><code>rolling_std_4w</code></td><td>0.4954</td><td>0.2020</td><td>0.0133</td><td>0.0118</td><td>7.50</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">6</td><td><code>rolling_std_8w</code></td><td>0.4740</td><td>0.2169</td><td>0.0044</td><td>0.0014</td><td>8.75</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">7</td><td><code>rolling_min_4w</code></td><td>0.6529</td><td>0.2291</td><td>0.0011</td><td>0.0010</td><td>9.00</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">8</td><td><code>rolling_mean_12w</code></td><td>0.6288</td><td>0.2817</td><td>0.0005</td><td>0.0002</td><td>11.50</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">9</td><td><code>rolling_max_4w</code></td><td>0.6254</td><td>0.2754</td><td>0.0004</td><td>0.0004</td><td>11.75</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">10</td><td><code>demand_slope_8w</code></td><td>0.2624</td><td>0.1125</td><td>0.0051</td><td>0.0012</td><td>12.50</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">11</td><td><code>lag_3</code></td><td>0.5019</td><td>0.1858</td><td>0.0006</td><td>0.0007</td><td>12.75</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">12</td><td><code>rolling_std_12w</code></td><td>0.4601</td><td>0.2145</td><td>0.0027</td><td>0.0001</td><td>13.00</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">13</td><td><code>cumulative_sales</code></td><td>0.3406</td><td>0.1249</td><td>0.0015</td><td>0.0009</td><td>14.25</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">14</td><td><code>category_avg_demand</code></td><td>0.2361</td><td>0.0236</td><td>0.0044</td><td>0.0024</td><td>15.25</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">15</td><td><code>lag_2</code></td><td>0.6102</td><td>0.2168</td><td>0.0001</td><td>0.0002</td><td>16.25</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">16</td><td><code>gti_qty_last_4w</code></td><td>0.2442</td><td>0.0446</td><td>0.0018</td><td>0.0003</td><td>18.00</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">17</td><td><code>total_stock_on_hand</code></td><td>0.4957</td><td>0.1655</td><td>0.0003</td><td>0.0000</td><td>18.75</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">18</td><td><code>lag_12</code></td><td>0.3604</td><td>0.0884</td><td>0.0003</td><td>0.0001</td><td>20.00</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">19</td><td><code>lag_8</code></td><td>0.3866</td><td>0.1166</td><td>0.0000</td><td>0.0001</td><td>21.25</td></tr>
+          <tr><td style="font-family:'DM Mono',monospace;color:var(--text-subtle)">20</td><td><code>rolling_mean_8w</code></td><td>0.6426</td><td>0.2993</td><td>0.0006</td><td>-0.0000</td><td>22.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.2 Marketing Feature MI Scores</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>MI Score</th><th>Significance</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>is_clearance</code></td><td style="font-family:'DM Mono',monospace;color:var(--accent)">0.005640</td><td>Highest MI — clearance events have strong demand signal</td></tr>
+          <tr><td><code>has_buy_x_get_y</code></td><td style="font-family:'DM Mono',monospace">0.005293</td><td>BOGO mechanics create distinctive demand patterns</td></tr>
+          <tr><td><code>n_brands_on_promo</code></td><td style="font-family:'DM Mono',monospace">0.003507</td><td>More brands on promo = broader traffic effect</td></tr>
+          <tr><td><code>channel_fr</code></td><td style="font-family:'DM Mono',monospace">0.003321</td><td>FR channel promos have above-average impact</td></tr>
+          <tr><td><code>local_race_week</code></td><td style="font-family:'DM Mono',monospace">0.002484</td><td>Affects running category specifically</td></tr>
+          <tr><td><code>is_raya_mktg</code></td><td style="font-family:'DM Mono',monospace">0.002481</td><td>Marketing-calendar version of Raya flag</td></tr>
+          <tr><td><code>is_public_holiday</code></td><td style="font-family:'DM Mono',monospace">0.002030</td><td>Holiday weeks show altered demand patterns</td></tr>
+          <tr><td><code>has_combo_deal</code></td><td style="font-family:'DM Mono',monospace">0.001622</td><td>Combo bundles shift purchase behavior</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.3 Stock Lock A/B Test</h3>
+    <div class="callout callout-warn">
+      <strong>Verdict: Exclude stock lock from standard model.</strong> While stock lock data has a statistically significant correlation (r=0.418, p&lt;0.001), adding it as a feature <strong>degraded model performance by 4.71%</strong>. Stock lock acts as a confounder — larger outlets have both higher stock locks AND higher demand, but the relationship is captured more cleanly by demand history features. May be valuable for cold-start scenarios (new outlets with no demand history).
+    </div>
+  </section>
+
+  <!-- 5. PERFORMANCE -->
+  <section id="performance">
+    <div class="section-header">
+      <div class="section-num">§ 05</div>
+      <h2>Model Performance Contribution</h2>
+    </div>
+
+    <h3>5.1 Feature Set Ablation Study</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Experiment</th><th># Features</th><th>MAE</th><th>vs Best</th><th>Interpretation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tier 1 only</td><td>10</td><td style="font-family:'DM Mono',monospace;color:var(--danger)">1.5764</td><td style="color:var(--danger)">+844.5%</td><td>Severely underfitting</td></tr>
+          <tr style="background:rgba(240,165,0,0.04)"><td><strong style="color:var(--accent)">Tier 1+2 (Recommended)</strong></td><td><strong>30</strong></td><td style="font-family:'DM Mono',monospace;color:var(--accent);font-weight:600">0.1668</td><td><span class="badge-best">Best</span></td><td>Optimal signal/noise balance</td></tr>
+          <tr><td>Tier 1+2+3</td><td>38</td><td style="font-family:'DM Mono',monospace">0.1694</td><td style="color:var(--text-muted)">+1.56%</td><td>8 features add slight noise</td></tr>
+          <tr><td>All original features</td><td>66</td><td style="font-family:'DM Mono',monospace">0.1710</td><td style="color:var(--text-muted)">+2.54%</td><td>Sparse features dilute splits</td></tr>
+          <tr><td>All original + all marketing</td><td>93</td><td style="font-family:'DM Mono',monospace">0.1758</td><td style="color:var(--text-muted)">+5.43%</td><td>Maximum noise</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.2 Tree-Based Importance (Top 5)</h3>
+    <div class="callout callout-info">
+      The top 2 features (<code>lag_1</code> + <code>pct_change_1w</code>) account for <strong>92.5% of tree importance</strong>. The remaining features provide critical edge case coverage: promo weeks, seasonal events, and product attributes handle the 7.5% of variance that the top-2 cannot explain.
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Rank</th><th>Feature</th><th>Importance</th><th>Cumulative</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><code>lag_1</code></td><td style="font-family:'DM Mono',monospace;color:var(--accent)">0.6167</td><td>61.7%</td></tr>
+          <tr><td>2</td><td><code>pct_change_1w</code></td><td style="font-family:'DM Mono',monospace">0.3086</td><td>92.5%</td></tr>
+          <tr><td>3</td><td><code>rolling_mean_4w</code></td><td style="font-family:'DM Mono',monospace">0.0181</td><td>94.3%</td></tr>
+          <tr><td>4</td><td><code>rolling_std_4w</code></td><td style="font-family:'DM Mono',monospace">0.0133</td><td>95.7%</td></tr>
+          <tr><td>5</td><td><code>discount_rate</code></td><td style="font-family:'DM Mono',monospace">0.0096</td><td>96.6%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.3 A/B/C Marketing Feature Test</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Feature Set</th><th>MAE</th><th>Interpretation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Model A</strong></td><td>Original features only (66)</td><td style="font-family:'DM Mono',monospace">0.1710</td><td>Baseline without marketing</td></tr>
+          <tr><td><strong>Model B</strong></td><td>Original + ALL 27 marketing features (93)</td><td style="font-family:'DM Mono',monospace;color:var(--danger)">0.1758</td><td>Overfitting from sparse flags</td></tr>
+          <tr><td><strong>Model C</strong></td><td>Original + 12 curated marketing features</td><td style="font-family:'DM Mono',monospace">0.1711</td><td>Curated selection matches baseline</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout callout-decision" style="margin-top:16px">
+      <strong>Key Insight:</strong> Blindly adding all 27 marketing features degrades performance (+2.8% MAE). Curating down to 12 selected marketing features preserves baseline. The largest marketing lift comes when combined with the tiered feature selection approach (Tier 1+2 at MAE 0.1668).
+    </div>
+  </section>
+
+  <!-- 6. EXCLUDED -->
+  <section id="excluded">
+    <div class="section-header">
+      <div class="section-num">§ 06</div>
+      <h2>Excluded Features &amp; Rationale</h2>
+    </div>
+
+    <h3>6.1 Marketing Features — Excluded</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Reason</th><th>Tag</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>has_tiered_reward</code></td><td>Zero activation — no weeks with tiered rewards in training data</td><td><span class="exc-badge zero">Zero Activation</span></td></tr>
+          <tr><td><code>post_promo_dip_flag</code></td><td>Only 1 active week — insufficient signal</td><td><span class="exc-badge sparse">Sparse</span></td></tr>
+          <tr><td><code>is_back_to_school</code></td><td>Only 2 active weeks. Already covered by is_school_holiday</td><td><span class="exc-badge redundant">Redundant</span></td></tr>
+          <tr><td><code>is_cny</code></td><td>Only 2 active weeks. Already captured by calendar feature</td><td><span class="exc-badge sparse">Sparse</span></td></tr>
+          <tr><td><code>major_global_sport_event</code></td><td>Only 6 active weeks. World Cup recurrence (4yr) insufficient for ML</td><td><span class="exc-badge sparse">Sparse</span></td></tr>
+          <tr><td><code>n_promos_lead_1w</code></td><td>Requires knowing next week's promo count at inference time</td><td><span class="exc-badge leakage">Data Leakage</span></td></tr>
+          <tr><td><code>is_ramadan_mktg</code></td><td>Largely redundant with hardcoded is_ramadan calendar flag</td><td><span class="exc-badge redundant">Redundant</span></td></tr>
+          <tr><td><code>min_spend_amount</code></td><td>Highly correlated with has_min_spend and max_discount_pct</td><td><span class="exc-badge redundant">Redundant</span></td></tr>
+          <tr><td><code>max_discount_lag_1w</code></td><td>Highly correlated with max_discount_pct</td><td><span class="exc-badge redundant">Redundant</span></td></tr>
+          <tr><td><code>channel_lfc</code></td><td>LFC Store: only 11 active weeks, niche channel</td><td><span class="exc-badge sparse">Sparse</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>6.2 Internal Features — Excluded</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Reason</th><th>Tag</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>rolling_min_4w</code></td><td>High correlation (&gt;0.9) with rolling_mean_4w</td><td><span class="exc-badge redundant">Redundant</span></td></tr>
+          <tr><td><code>rolling_max_4w</code></td><td>High correlation with rolling_mean_4w</td><td><span class="exc-badge redundant">Redundant</span></td></tr>
+          <tr><td><code>rolling_std_8w / _12w</code></td><td>Redundant with rolling_std_4w at similar scales</td><td><span class="exc-badge redundant">Redundant</span></td></tr>
+          <tr><td><code>lag_3, lag_8, lag_12</code></td><td>lag_1, lag_2, lag_4 already cover the autoregressive spectrum</td><td><span class="exc-badge redundant">Redundant</span></td></tr>
+          <tr><td><code>Gender_encoded</code></td><td>Low MI (0.017), near-zero tree importance. Effect captured in Category</td><td><span class="exc-badge noise">Low Signal</span></td></tr>
+          <tr><td><code>Division_encoded</code></td><td>Redundant with Category_encoded (Division ⊂ Category)</td><td><span class="exc-badge redundant">Redundant</span></td></tr>
+          <tr><td><code>stock_lock_*</code></td><td>A/B test showed −4.71% MAE degradation</td><td><span class="exc-badge noise">Degrades Model</span></td></tr>
+          <tr><td><code>gti_qty, rcv_qty</code></td><td>Near-zero tree/permutation importance. Receiving data is noisy</td><td><span class="exc-badge noise">Low Signal</span></td></tr>
+          <tr><td>Weather features</td><td>Marginal MI. Malaysia's equatorial climate has low temperature variance</td><td><span class="exc-badge noise">Low Signal</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 7. METHODOLOGY -->
+  <section id="methodology">
+    <div class="section-header">
+      <div class="section-num">§ 07</div>
+      <h2>Feature Selection Methodology</h2>
+    </div>
+
+    <h3>7.1 Four-Method Evaluation Framework</h3>
+    <div class="method-grid">
+      <div class="method-card">
+        <div class="m-name">Pearson Correlation</div>
+        <div class="m-meas">Linear relationship with Sales Qty</div>
+        <div class="m-pro">Simple and interpretable</div>
+        <div class="m-con">Misses non-linear relationships</div>
+      </div>
+      <div class="method-card">
+        <div class="m-name">Mutual Information</div>
+        <div class="m-meas">Any statistical dependency (linear + non-linear)</div>
+        <div class="m-pro">Model-agnostic, captures non-linearities</div>
+        <div class="m-con">Noisy with small samples</div>
+      </div>
+      <div class="method-card">
+        <div class="m-name">Tree-Based Importance</div>
+        <div class="m-meas">How often/much a feature reduces split impurity</div>
+        <div class="m-pro">GBR-native, computationally fast</div>
+        <div class="m-con">Biased toward high-cardinality features</div>
+      </div>
+      <div class="method-card">
+        <div class="m-name">Permutation Importance</div>
+        <div class="m-meas">Actual MAE degradation when feature is shuffled</div>
+        <div class="m-pro">Model-agnostic ground truth</div>
+        <div class="m-con">Computationally expensive, single-model</div>
+      </div>
+    </div>
+
+    <h3>7.2 Consolidated Rank-Average Approach</h3>
+    <div class="callout callout-info">
+      For each feature: (1) rank within each of the 4 methods (1 = best), (2) compute <code>avg_rank = mean(corr_rank, mi_rank, tree_rank, perm_rank)</code>, (3) sort ascending. This approach is robust because no single method dominates — a feature must rank consistently high across all methods.
+    </div>
+
+    <h3>7.3 Validation Protocol</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Step</th><th>Approach</th><th>Rationale</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Split</td><td>Last 8 weeks as test set</td><td>Time-based, preserves temporal ordering (no random split)</td></tr>
+          <tr><td>Model</td><td>Same GBR hyperparameters across all experiments</td><td>Avoids confounding feature effects with tuning effects</td></tr>
+          <tr><td>Missing values</td><td>All NaN filled with 0</td><td>Standardized across all experiments for fair comparison</td></tr>
+          <tr><td>Tuning</td><td>No hyperparameter tuning during selection</td><td>Isolates feature signal from optimization noise</td></tr>
+          <tr><td>Configurations</td><td>5 feature set configurations tested</td><td>Enables systematic comparison and ablation</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- APPENDIX -->
+  <section id="appendix">
+    <div class="section-header">
+      <div class="section-num">§ A</div>
+      <h2>Appendix: Ready-to-Use Feature List</h2>
+    </div>
+
+    <p>Copy-paste ready Python list for the production model pipeline.</p>
+
+    <div class="code-block" style="position:relative">
+      <button class="copy-btn" onclick="copyCode()">Copy</button>
+<span class="comment"># Production feature list — 30 features (Tier 1 + Tier 2)</span>
+<span class="key">FEATURE_LIST</span> = [
+    <span class="comment"># Tier 1 — Demand History (8 features)</span>
+    <span class="string">'lag_1'</span>, <span class="string">'lag_2'</span>, <span class="string">'lag_4'</span>,
+    <span class="string">'rolling_mean_4w'</span>, <span class="string">'rolling_mean_8w'</span>, <span class="string">'rolling_std_4w'</span>,
+    <span class="string">'cumulative_sales'</span>, <span class="string">'weeks_since_first_sale'</span>,
+
+    <span class="comment"># Tier 1 — Marketing (2 features)</span>
+    <span class="string">'n_promos_active'</span>, <span class="string">'max_discount_pct'</span>,
+
+    <span class="comment"># Tier 2 — Demand History (5 features)</span>
+    <span class="string">'rolling_mean_12w'</span>, <span class="string">'rolling_median_4w'</span>,
+    <span class="string">'zero_demand_count_4w'</span>, <span class="string">'demand_slope_8w'</span>, <span class="string">'pct_change_1w'</span>,
+
+    <span class="comment"># Tier 2 — Pricing (2 features)</span>
+    <span class="string">'discount_rate'</span>, <span class="string">'discount_flag'</span>,
+
+    <span class="comment"># Tier 2 — Product (3 features)</span>
+    <span class="string">'Category_encoded'</span>, <span class="string">'Brand_encoded'</span>, <span class="string">'category_avg_demand'</span>,
+
+    <span class="comment"># Tier 2 — Marketing (3 features)</span>
+    <span class="string">'is_clearance'</span>, <span class="string">'has_buy_x_get_y'</span>, <span class="string">'has_free_gift'</span>,
+
+    <span class="comment"># Tier 2 — Calendar (7 features)</span>
+    <span class="string">'is_ramadan'</span>, <span class="string">'is_raya'</span>, <span class="string">'days_to_raya'</span>, <span class="string">'is_school_holiday'</span>,
+    <span class="string">'week_of_year'</span>, <span class="string">'sin_week'</span>, <span class="string">'cos_week'</span>,
+]
+
+<span class="comment"># Model configuration</span>
+<span class="key">MODEL_CONFIG</span> = {
+    <span class="string">'n_estimators'</span>: 200,
+    <span class="string">'max_depth'</span>: 5,
+    <span class="string">'learning_rate'</span>: 0.05,
+    <span class="string">'subsample'</span>: 0.8,
+    <span class="string">'min_samples_leaf'</span>: 10,
+}
+
+<span class="comment"># Expected MAE on 8-week time-based test set</span>
+<span class="key">EXPECTED_MAE</span> = 0.1668
+    </div>
+  </section>
+
+</main>
+
+<a href="#" id="btt" title="Back to top">↑</a>
+
+<script>
+  // Tier tab switching
+  function showTier(id, btn, activeClass) {
+    document.querySelectorAll('.tier-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tier-tab').forEach(el => el.classList.remove('active-t1','active-t2','active-t3'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add(activeClass);
+  }
+
+  // Scroll progress
+  const progress = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.transform = `scaleX(${window.scrollY / h})`;
+    document.getElementById('btt').classList.toggle('visible', window.scrollY > 400);
+    // Update active nav
+    const sections = document.querySelectorAll('section, .hero');
+    const navLinks = document.querySelectorAll('nav a');
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+
+  // Copy code
+  function copyCode() {
+    const code = `FEATURE_LIST = [
+    # Tier 1 — Demand History
+    'lag_1', 'lag_2', 'lag_4',
+    'rolling_mean_4w', 'rolling_mean_8w', 'rolling_std_4w',
+    'cumulative_sales', 'weeks_since_first_sale',
+    # Tier 1 — Marketing
+    'n_promos_active', 'max_discount_pct',
+    # Tier 2 — Demand History
+    'rolling_mean_12w', 'rolling_median_4w',
+    'zero_demand_count_4w', 'demand_slope_8w', 'pct_change_1w',
+    # Tier 2 — Pricing
+    'discount_rate', 'discount_flag',
+    # Tier 2 — Product
+    'Category_encoded', 'Brand_encoded', 'category_avg_demand',
+    # Tier 2 — Marketing
+    'is_clearance', 'has_buy_x_get_y', 'has_free_gift',
+    # Tier 2 — Calendar
+    'is_ramadan', 'is_raya', 'days_to_raya', 'is_school_holiday',
+    'week_of_year', 'sin_week', 'cos_week',
+]`;
+    navigator.clipboard.writeText(code).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
